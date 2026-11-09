@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pontoazul - Todas as 9 Telas do PI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- BARRA DE SELEÇÃO E NAVEGAÇÃO SUPERIOR -->
+  <header class="screens-nav-bar">
+    <div class="nav-bar-inner">
+      <div class="nav-brand-title">
+        <span class="nav-badge-pi">PI 2026</span>
+        <span class="nav-title-text">Pontoazul — Painel Visual de Telas</span>
+      </div>
+      <nav class="nav-buttons-list">
+        <button class="nav-btn btn-all-screens active" data-target="all">
+          <span>👀 VER TODAS JUNTAS (Galeria)</span>
+        </button>
+        <button class="nav-btn" data-target="screen-login-funcionario">1. Login</button>
+        <button class="nav-btn" data-target="screen-login-gestor">2. Gestor</button>
+        <button class="nav-btn" data-target="screen-home-in-range">3. Início (No Raio)</button>
+        <button class="nav-btn" data-target="screen-home-out-range">4. Início (Fora do Raio)</button>
+        <button class="nav-btn" data-target="screen-facial-auth">5. Facial</button>
+        <button class="nav-btn" data-target="screen-ponto-concluido">6. Concluído</button>
+        <button class="nav-btn" data-target="screen-home-completed">7. Jornada Completa</button>
+        <button class="nav-btn" data-target="screen-justificativa">8. Justificativa</button>
+        <button class="nav-btn" data-target="screen-justificativa-ok">9. Justificativa OK</button>
+        <button class="nav-btn" data-target="screen-historico" style="background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">10. Histórico</button>
+        <button class="nav-btn" data-target="screen-ajustes" style="background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">11. Ajustes</button>
+        <button class="nav-btn" data-target="screen-minha-conta" style="background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">12. Minha Conta</button>
+        <button class="nav-btn" data-target="screen-painel-gestor" style="background: #fef3c7; color: #92400e; border-color: #fcd34d;">13. Painel Gestor</button>
+</nav>
+    </div>
+  </header>
+
+  <!-- CONTAINER DE TELAS MOBILE -->
+  <main class="screens-gallery-container" id="galleryContainer">
+    
+    <!-- 1. Login — Funcionário -->
+    <div class="screen-wrapper" id="wrap-screen-login-funcionario">
+      <div class="screen-card-label">
+        <span class="num-tag">1</span>
+        <span class="name-tag">Login — Funcionário</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-login-funcionario">
+          <div class="brand-logo-wrap">
+            <div class="brand-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="brand-name">Ponto<span class="teal">azul</span></div>
+          </div>
+
+          <div class="tag-section">BEM-VINDO DE VOLTA</div>
+          <h1 class="screen-title">Acesse sua conta</h1>
+          <p class="screen-subtitle">Entre com seus dados corporativos.</p>
+
+          <div class="login-segmented-control">
+            <button class="login-tab-btn active" data-role="funcionario">Funcionário</button>
+            <button class="login-tab-btn" data-role="gestor">Gestor / RH</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">E-mail corporativo</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </span>
+              <input type="email" value="marina@acme.com.br" placeholder="seu.email@empresa.com.br">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Senha</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <input type="password" value="12345678" placeholder="Digite sua senha">
+              <span class="input-icon" style="cursor: pointer;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="login-options-row">
+            <label class="checkbox-label">
+              <div class="custom-checkbox">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span>Manter conectado</span>
+            </label>
+            <a href="#" class="link-forgot">Esqueci minha senha</a>
+          </div>
+
+          <button class="btn-primary-cyan btn-action-login">
+            <span>Entrar</span>
+          </button>
+
+          <div class="login-footer-help">
+            Problemas para acessar? <a href="#">Fale com o suporte</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 2. Login — Gestor / RH -->
+    <div class="screen-wrapper" id="wrap-screen-login-gestor">
+      <div class="screen-card-label">
+        <span class="num-tag">2</span>
+        <span class="name-tag">Login — Gestor / RH</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-login-gestor">
+          <div class="brand-logo-wrap">
+            <div class="brand-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="brand-name">Ponto<span class="teal">azul</span></div>
+          </div>
+
+          <div class="tag-section">BEM-VINDO DE VOLTA</div>
+          <h1 class="screen-title">Acesse sua conta</h1>
+          <p class="screen-subtitle">Entre com seus dados corporativos.</p>
+
+          <div class="login-segmented-control">
+            <button class="login-tab-btn" data-role="funcionario">Funcionário</button>
+            <button class="login-tab-btn active" data-role="gestor">Gestor / RH</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">E-mail corporativo</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </span>
+              <input type="email" value="rh@acme.com.br" placeholder="seu.email@empresa.com.br">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Senha</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <input type="password" value="12345678" placeholder="Digite sua senha">
+              <span class="input-icon" style="cursor: pointer;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="login-options-row">
+            <label class="checkbox-label">
+              <div class="custom-checkbox">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span>Manter conectado</span>
+            </label>
+            <a href="#" class="link-forgot">Esqueci minha senha</a>
+          </div>
+
+          <button class="btn-primary-cyan btn-action-login">
+            <span>Entrar</span>
+          </button>
+
+          <div class="login-footer-help">
+            Problemas para acessar? <a href="#">Fale com o suporte</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 3. Início — No Raio (15:10) -->
+    <div class="screen-wrapper" id="wrap-screen-home-in-range">
+      <div class="screen-card-label">
+        <span class="num-tag">3</span>
+        <span class="name-tag">Início — No Raio (15:10)</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-home-in-range">
+          <!-- BARRA SUPERIOR -->
+          <div class="screen-header-bar">
+            <div class="brand-logo-wrap">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+            <div class="header-notification-btn">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <div class="notification-dot"></div>
+            </div>
+          </div>
+
+          <div class="home-card-container">
+            <!-- HEADER USUÁRIO -->
+            <div class="home-user-header">
+              <div>
+                <div class="user-greeting">Bom dia, Marina</div>
+                <div class="user-main-title">Pronta para começar?</div>
+              </div>
+              <div class="user-avatar-badge">MS</div>
+            </div>
+
+            <!-- BANNER DENTRO DO RAIO -->
+            <div class="location-banner in-range">
+              <div class="banner-left">
+                <div class="banner-icon-circle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <div class="banner-title">Você está na empresa</div>
+                  <div class="banner-subtitle">A 120 m da ACME Matriz</div>
+                </div>
+              </div>
+              <div class="banner-status-tag">● Dentro do raio</div>
+            </div>
+
+            <!-- BOTÃO CENTRAL REGISTRAR SAÍDA -->
+            <div class="central-punch-area">
+              <div class="punch-circle-wrap in-range-circle btn-trigger-facial">
+                <div class="punch-ring-outer"></div>
+                <div class="punch-ring-middle"></div>
+                <div class="punch-circle-core">
+                  <!-- Ícone Reconhecimento Facial -->
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+                    <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+                    <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+                    <circle cx="9" cy="10" r="0.8" fill="currentColor"></circle>
+                    <circle cx="15" cy="10" r="0.8" fill="currentColor"></circle>
+                    <path d="M9.5 15c1 1 4 1 5 0"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="digital-clock-display">15:10</div>
+              <div class="action-status-label btn-trigger-facial" style="cursor: pointer;">Registrar saída</div>
+              <div class="action-status-subtext">Toque para confirmar com reconhecimento facial</div>
+            </div>
+
+            <!-- CARD MINHA JORNADA -->
+            <div class="journey-card">
+              <div class="journey-header">
+                <div>
+                  <div class="journey-date-tag">HOJE · 12 JUN</div>
+                  <div class="journey-title">Minha jornada</div>
+                </div>
+                <span class="status-badge-pill ongoing">● Em andamento</span>
+              </div>
+
+              <div class="timeline-stepper">
+                <div class="timeline-line-bg"></div>
+                
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Entrada</span>
+                  <span class="step-time">08:02</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Saída almoço</span>
+                  <span class="step-time">12:06</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Volta almoço</span>
+                  <span class="step-time">13:03</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle empty"></div>
+                  <span class="step-label">Saída</span>
+                  <span class="step-time">—</span>
+                </div>
+              </div>
+
+              <div class="journey-divider"></div>
+
+              <div class="journey-total-row">
+                <span class="journey-total-label">Horas trabalhadas</span>
+                <span class="journey-total-time">06h 18min</span>
+              </div>
+            </div>
+
+            <!-- LINK PARA SIMULAR FORA DO RAIO -->
+            <div class="simulation-link-row btn-simulate-out" title="Clique para simular localização fora do raio">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Simular localização fora do raio</span>
+            </div>
+
+            <!-- BOTTOM NAVIGATION BAR -->
+            <nav class="bottom-nav-bar">
+              <a href="#" class="nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Início</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Histórico</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Ajustes</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Minha conta</span>
+              </a>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 4. Início — Fora do Raio (16:44) -->
+    <div class="screen-wrapper" id="wrap-screen-home-out-range">
+      <div class="screen-card-label">
+        <span class="num-tag">4</span>
+        <span class="name-tag">Início — Fora do Raio (16:44)</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-home-out-range">
+          <!-- BARRA SUPERIOR -->
+          <div class="screen-header-bar">
+            <div class="brand-logo-wrap">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+            <div class="header-notification-btn">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <div class="notification-dot"></div>
+            </div>
+          </div>
+
+          <div class="home-card-container">
+            <!-- HEADER USUÁRIO -->
+            <div class="home-user-header">
+              <div>
+                <div class="user-greeting">Bom dia, Marina</div>
+                <div class="user-main-title">Pronta para começar?</div>
+              </div>
+              <div class="user-avatar-badge">MS</div>
+            </div>
+
+            <!-- BANNER FORA DO RAIO -->
+            <div class="location-banner out-range">
+              <div class="banner-left">
+                <div class="banner-icon-circle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <div class="banner-title">Fora da área permitida</div>
+                  <div class="banner-subtitle">A 1,8 km da ACME Matriz (limite: 1 km)</div>
+                </div>
+              </div>
+              <div class="banner-status-tag">● Fora do raio</div>
+            </div>
+
+            <!-- BOTÃO CENTRAL REGISTRO BLOQUEADO (VERMELHO) -->
+            <div class="central-punch-area">
+              <div class="punch-circle-wrap out-range-circle">
+                <div class="punch-ring-outer"></div>
+                <div class="punch-ring-middle"></div>
+                <div class="punch-circle-core">
+                  <!-- Ícone Localização / Pin no botão vermelho -->
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="digital-clock-display">16:44</div>
+              <div class="action-status-label blocked">Registro bloqueado</div>
+              <div class="action-status-subtext">Fora do raio de 1 km. Aproxime-se ou envie uma justificativa de localização.</div>
+            </div>
+
+            <!-- BOTÃO JUSTIFICAR FORA DA LOCALIZAÇÃO -->
+            <button class="btn-justify-out btn-goto-justificativa">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Justificar ponto fora da localização</span>
+            </button>
+
+            <!-- CARD MINHA JORNADA -->
+            <div class="journey-card">
+              <div class="journey-header">
+                <div>
+                  <div class="journey-date-tag">HOJE · 12 JUN</div>
+                  <div class="journey-title">Minha jornada</div>
+                </div>
+                <span class="status-badge-pill ongoing">● Em andamento</span>
+              </div>
+
+              <div class="timeline-stepper">
+                <div class="timeline-line-bg"></div>
+                
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Entrada</span>
+                  <span class="step-time">08:02</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Saída almoço</span>
+                  <span class="step-time">12:06</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Volta almoço</span>
+                  <span class="step-time">13:03</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle empty"></div>
+                  <span class="step-label">Saída</span>
+                  <span class="step-time">—</span>
+                </div>
+              </div>
+
+              <div class="journey-divider"></div>
+
+              <div class="journey-total-row">
+                <span class="journey-total-label">Horas trabalhadas</span>
+                <span class="journey-total-time">06h 18min</span>
+              </div>
+            </div>
+
+            <!-- LINK SIMULAR DENTRO DO RAIO -->
+            <div class="simulation-link-row btn-simulate-in" title="Clique para voltar a simular dentro do raio">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Simular localização dentro do raio</span>
+            </div>
+
+            <!-- BOTTOM NAVIGATION BAR -->
+            <nav class="bottom-nav-bar">
+              <a href="#" class="nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Início</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Histórico</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Ajustes</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Minha conta</span>
+              </a>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 5. Validação Facial -->
+    <div class="screen-wrapper" id="wrap-screen-facial-auth">
+      <div class="screen-card-label">
+        <span class="num-tag">5</span>
+        <span class="name-tag">Validação Facial</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-facial-auth">
+          <div class="facial-top-bar">
+            <button class="btn-back btn-goto-home" title="Voltar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="brand-logo-wrap">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+          </div>
+
+          <div class="tag-section" style="text-align: center;">VALIDAÇÃO DE IDENTIDADE</div>
+          <h1 class="screen-title" style="text-align: center;">Posicione seu rosto</h1>
+          <p class="screen-subtitle" style="text-align: center;">Mantenha o rosto centralizado e olhe para a câmera.</p>
+
+          <div class="facial-viewfinder-wrap">
+            <div class="viewfinder-capsule">
+              <!-- Silhueta da pessoa -->
+              <div class="silhouette-head"></div>
+              <div class="silhouette-body"></div>
+
+              <!-- 4 Cantoneiras de Enquadramento -->
+              <div class="viewfinder-corner corner-tl"></div>
+              <div class="viewfinder-corner corner-tr"></div>
+              <div class="viewfinder-corner corner-bl"></div>
+              <div class="viewfinder-corner corner-br"></div>
+
+              <!-- Linha Laser Verde Animada -->
+              <div class="scanning-laser-line"></div>
+            </div>
+
+            <div class="facial-detected-pill">
+              <div class="detected-dot"></div>
+              <span>Rosto detectado</span>
+            </div>
+          </div>
+
+          <button class="btn-primary-cyan btn-confirm-identity">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+            </svg>
+            <span>Confirmar identidade</span>
+          </button>
+
+          <div class="facial-security-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Seus dados biométricos são protegidos e criptografados.</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 6. Ponto Concluído (15:11) -->
+    <div class="screen-wrapper" id="wrap-screen-ponto-concluido">
+      <div class="screen-card-label">
+        <span class="num-tag">6</span>
+        <span class="name-tag">Ponto Concluído (15:11)</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-ponto-concluido">
+          <div class="screen-header-bar" style="margin-bottom: 12px;">
+            <button class="btn-back btn-goto-home" title="Voltar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="brand-logo-wrap" style="margin: 0 auto 0 16px;">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+          </div>
+
+          <!-- Ícone de Sucesso Circular com Halo -->
+          <div class="success-icon-wrap">
+            <div class="success-halo-circle">
+              <div class="success-green-circle">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="tag-section" style="text-align: center;">REGISTRO CONCLUÍDO</div>
+          <h1 class="screen-title" style="text-align: center;">Ponto registrado!</h1>
+          <p class="screen-subtitle" style="text-align: center; margin-bottom: 16px;">Sua marcação foi registrada com sucesso.</p>
+
+          <!-- Bloco do Horário Registrado -->
+          <div class="success-time-box">
+            <div class="success-big-time">15:11</div>
+            <div class="success-date-str">Quinta-feira, 12 de junho</div>
+          </div>
+
+          <!-- Card Local Verificado -->
+          <div class="verified-location-card">
+            <div class="verif-left">
+              <div class="verif-pin-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <div class="verif-title">Local verificado</div>
+                <div class="verif-subtitle">ACME Matriz · 120 m</div>
+              </div>
+            </div>
+            <div class="verif-check-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <button class="btn-primary-cyan btn-goto-completed">
+            <span>Voltar ao início</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 7. Jornada Concluída (15:12) -->
+    <div class="screen-wrapper" id="wrap-screen-home-completed">
+      <div class="screen-card-label">
+        <span class="num-tag">7</span>
+        <span class="name-tag">Jornada Concluída (15:12)</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-home-completed">
+          <!-- BARRA SUPERIOR -->
+          <div class="screen-header-bar">
+            <div class="brand-logo-wrap">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+            <div class="header-notification-btn">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <div class="notification-dot"></div>
+            </div>
+          </div>
+
+          <div class="home-card-container">
+            <!-- HEADER USUÁRIO CONCLUÍDO -->
+            <div class="home-user-header">
+              <div>
+                <div class="user-greeting">Bom dia, Marina</div>
+                <div class="user-main-title">Jornada concluída!</div>
+              </div>
+              <div class="user-avatar-badge">MS</div>
+            </div>
+
+            <!-- BANNER DENTRO DO RAIO -->
+            <div class="location-banner in-range">
+              <div class="banner-left">
+                <div class="banner-icon-circle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <div class="banner-title">Você está na empresa</div>
+                  <div class="banner-subtitle">A 120 m da ACME Matriz</div>
+                </div>
+              </div>
+              <div class="banner-status-tag">● Dentro do raio</div>
+            </div>
+
+            <!-- BOTÃO CENTRAL REGISTRAR NOVO PONTO -->
+            <div class="central-punch-area">
+              <div class="punch-circle-wrap in-range-circle btn-trigger-facial">
+                <div class="punch-ring-outer"></div>
+                <div class="punch-ring-middle"></div>
+                <div class="punch-circle-core">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+                    <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+                    <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+                    <circle cx="9" cy="10" r="0.8" fill="currentColor"></circle>
+                    <circle cx="15" cy="10" r="0.8" fill="currentColor"></circle>
+                    <path d="M9.5 15c1 1 4 1 5 0"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="digital-clock-display">15:12</div>
+              <div class="action-status-label btn-trigger-facial" style="cursor: pointer;">Registrar novo ponto</div>
+              <div class="action-status-subtext">Toque para confirmar com reconhecimento facial</div>
+            </div>
+
+            <!-- CARD MINHA JORNADA COMPLETO -->
+            <div class="journey-card">
+              <div class="journey-header">
+                <div>
+                  <div class="journey-date-tag">HOJE · 12 JUN</div>
+                  <div class="journey-title">Minha jornada</div>
+                </div>
+                <span class="status-badge-pill completed">● Completo</span>
+              </div>
+
+              <div class="timeline-stepper">
+                <div class="timeline-line-bg" style="background: #10b981;"></div>
+                
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Entrada</span>
+                  <span class="step-time">08:02</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Saída almoço</span>
+                  <span class="step-time">12:06</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Volta almoço</span>
+                  <span class="step-time">13:03</span>
+                </div>
+
+                <div class="timeline-step">
+                  <div class="step-circle checked">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span class="step-label">Saída</span>
+                  <span class="step-time">15:11</span>
+                </div>
+              </div>
+
+              <div class="journey-divider"></div>
+
+              <div class="journey-total-row">
+                <span class="journey-total-label">Horas trabalhadas</span>
+                <span class="journey-total-time">08h 03min</span>
+              </div>
+            </div>
+
+            <!-- LINK SIMULAR FORA DO RAIO -->
+            <div class="simulation-link-row btn-simulate-out">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Simular localização fora do raio</span>
+            </div>
+
+            <!-- BOTTOM NAVIGATION BAR -->
+            <nav class="bottom-nav-bar">
+              <a href="#" class="nav-item active">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Início</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Histórico</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Ajustes</span>
+              </a>
+              <a href="#" class="nav-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Minha conta</span>
+              </a>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 8. Justificar Localização -->
+    <div class="screen-wrapper" id="wrap-screen-justificativa">
+      <div class="screen-card-label">
+        <span class="num-tag">8</span>
+        <span class="name-tag">Justificar Localização</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-justificativa">
+          <div class="screen-header-bar" style="margin-bottom: 14px;">
+            <button class="btn-back btn-goto-out-range" title="Voltar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="tag-section">FORA DO RAIO DE 1 KM</div>
+          <h1 class="screen-title" style="font-size: 23px;">Justificar localização</h1>
+
+          <!-- Alerta de Localização Detectada -->
+          <div class="detected-notice-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0; margin-top: 1px;">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>
+              Local detectado: <strong>Av. Paulista, 1578 (a 1,8 km da ACME Matriz)</strong>. Preencha a justificativa para validar seu ponto com Face ID.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Marcação a registrar</label>
+            <div class="select-dropdown-box">
+              <span>Saída</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Motivo fora da localização</label>
+            <div class="select-dropdown-box">
+              <span>Visita ou reunião externa em cliente</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Justificativa detalhada</label>
+            <textarea class="textarea-box" maxlength="250" id="txtJustificativa">Em atendimento externo no cliente da Av. Paulista (a 1,8 km da matriz), registrando o ponto do local da atividade.</textarea>
+            <div class="char-counter" id="charCounter">114/250 caracteres</div>
+          </div>
+
+          <!-- Anexo de Comprovante -->
+          <div class="attachment-box" title="Clique para alterar anexo">
+            <div class="attachment-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="attachment-title">comprovante_localizacao.jpg anexado</div>
+              <div class="attachment-subtitle">Toque para remover o anexo</div>
+            </div>
+          </div>
+
+          <button class="btn-primary-cyan btn-goto-facial-justificativa">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+            </svg>
+            <span>Validar Face ID e bater ponto</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  
+    <!-- 9. Justificativa Enviada (17:10) -->
+    <div class="screen-wrapper" id="wrap-screen-justificativa-ok">
+      <div class="screen-card-label">
+        <span class="num-tag">9</span>
+        <span class="name-tag">Justificativa Enviada (17:10)</span>
+      </div>
+      <div class="mobile-canvas">
+        <section class="screen-inner-content" id="screen-justificativa-ok">
+          <div class="screen-header-bar" style="margin-bottom: 12px;">
+            <button class="btn-back btn-goto-home" title="Voltar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="brand-logo-wrap" style="margin: 0 auto 0 16px;">
+              <div class="brand-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="brand-name">Ponto<span class="teal">azul</span></div>
+            </div>
+          </div>
+
+          <!-- Ícone de Sucesso Circular com Halo -->
+          <div class="success-icon-wrap">
+            <div class="success-halo-circle">
+              <div class="success-green-circle">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="tag-section" style="text-align: center;">REGISTRO CONCLUÍDO</div>
+          <h1 class="screen-title" style="text-align: center; font-size: 23px;">Ponto e justificativa enviados!</h1>
+          <p class="screen-subtitle" style="text-align: center; margin-bottom: 16px;">Seu ponto fora do raio foi registrado e enviado para aprovação do gestor.</p>
+
+          <!-- Bloco do Horário Registrado -->
+          <div class="success-time-box">
+            <div class="success-big-time">17:10</div>
+            <div class="success-date-str">Quinta-feira, 12 de junho</div>
+          </div>
+
+          <!-- Card Justificativa Aprovada / Enviada -->
+          <div class="verified-location-card">
+            <div class="verif-left">
+              <div class="verif-pin-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <div class="verif-title">Justificativa fora da localização</div>
+                <div class="verif-subtitle">Visita ou reunião externa em cliente · A 1,8 km</div>
+              </div>
+            </div>
+            <div class="verif-check-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <button class="btn-primary-cyan btn-goto-home">
+            <span>Voltar ao início</span>
+          </button>
+
+          <button class="btn-secondary-white btn-goto-home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Ver em minhas solicitações</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  
+  
+    <!-- 10. Histórico -->
+    <div class="screen-wrapper" id="wrap-screen-historico">
+      <div class="screen-card-label">
+        <span class="num-tag">10</span>
+        <span class="name-tag">Histórico de Ponto</span>
+      </div>
+      <div class="mobile-canvas">
+        
+<section class="screen-inner-content" id="screen-historico">
+  <div class="screen-header-bar">
+    <div class="brand-logo-wrap">
+      <div class="brand-icon-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="brand-name">Ponto<span class="teal">azul</span></div>
+    </div>
+    <div class="header-notification-btn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tag-section">EXTRATO & BANCO DE HORAS</div>
+  <h1 class="screen-title" style="font-size: 21px;">Histórico de Ponto</h1>
+  <p class="screen-subtitle" style="margin-bottom: 12px;">Competência: Junho / 2026</p>
+
+  <div class="history-balance-card">
+    <div>
+      <div class="balance-label">Saldo do Banco de Horas</div>
+      <div class="balance-value">+ 02h 45min</div>
+    </div>
+    <div style="text-align: right;">
+      <div class="balance-sub">Previsto: 160h</div>
+      <div class="balance-sub" style="font-weight: 700;">Realizado: 162h 45min</div>
+    </div>
+  </div>
+
+  <div class="history-filters-row">
+    <button class="filter-chip active">Todos os dias</button>
+    <button class="filter-chip">Ajustes & Justificativas</button>
+    <button class="filter-chip">Horas Extras</button>
+  </div>
+
+  <div class="history-list">
+    <div class="history-day-card">
+      <div class="history-day-header">
+        <span>Hoje · 12 de Junho</span>
+        <span class="history-day-tag tag-pending">● Em andamento</span>
+      </div>
+      <div class="history-punches-row">
+        <span>Ent: <strong class="punch-time-bold">08:02</strong></span>
+        <span>Alm: <strong class="punch-time-bold">12:06</strong></span>
+        <span>Ret: <strong class="punch-time-bold">13:03</strong></span>
+        <span>Saí: <strong class="punch-time-bold">—</strong></span>
+      </div>
+    </div>
+
+    <div class="history-day-card">
+      <div class="history-day-header">
+        <span>Ontem · 11 de Junho</span>
+        <span class="history-day-tag tag-regular">✓ Regular (08h 00m)</span>
+      </div>
+      <div class="history-punches-row">
+        <span>Ent: <strong class="punch-time-bold">08:00</strong></span>
+        <span>Alm: <strong class="punch-time-bold">12:00</strong></span>
+        <span>Ret: <strong class="punch-time-bold">13:00</strong></span>
+        <span>Saí: <strong class="punch-time-bold">17:00</strong></span>
+      </div>
+    </div>
+
+    <div class="history-day-card">
+      <div class="history-day-header">
+        <span>Terça · 10 de Junho</span>
+        <span class="history-day-tag tag-extra">+30 min extra</span>
+      </div>
+      <div class="history-punches-row">
+        <span>Ent: <strong class="punch-time-bold">08:15</strong></span>
+        <span>Alm: <strong class="punch-time-bold">12:05</strong></span>
+        <span>Ret: <strong class="punch-time-bold">13:00</strong></span>
+        <span>Saí: <strong class="punch-time-bold">17:45</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav-bar" style="margin-top: 14px;">
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Início</span>
+    </a>
+    <a href="#" class="nav-item active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span>Histórico</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      <span>Ajustes</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Minha conta</span>
+    </a>
+  </nav>
+</section>
+
+      </div>
+    </div>
+
+    <!-- 11. Ajustes -->
+    <div class="screen-wrapper" id="wrap-screen-ajustes">
+      <div class="screen-card-label">
+        <span class="num-tag">11</span>
+        <span class="name-tag">Ajustes & Configurações</span>
+      </div>
+      <div class="mobile-canvas">
+        
+<section class="screen-inner-content" id="screen-ajustes">
+  <div class="screen-header-bar">
+    <div class="brand-logo-wrap">
+      <div class="brand-icon-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="brand-name">Ponto<span class="teal">azul</span></div>
+    </div>
+  </div>
+
+  <div class="tag-section">CONFIGURAÇÕES</div>
+  <h1 class="screen-title" style="font-size: 21px;">Ajustes do Aplicativo</h1>
+  <p class="screen-subtitle" style="margin-bottom: 12px;">Personalize notificações e biometria</p>
+
+  <div class="settings-section-title">Notificações e Avisos</div>
+  <div class="settings-group-card">
+    <div class="settings-item-row">
+      <div>
+        <div class="settings-left-info">Lembrete de Início da Jornada</div>
+        <div class="settings-item-desc">Avisar 10 min antes das 08:00</div>
+      </div>
+      <div class="ios-toggle-switch"><div class="ios-toggle-thumb"></div></div>
+    </div>
+    <div class="settings-item-row">
+      <div>
+        <div class="settings-left-info">Lembrete de Almoço</div>
+        <div class="settings-item-desc">Aviso para não esquecer o retorno</div>
+      </div>
+      <div class="ios-toggle-switch"><div class="ios-toggle-thumb"></div></div>
+    </div>
+    <div class="settings-item-row">
+      <div>
+        <div class="settings-left-info">Alerta de Saída</div>
+        <div class="settings-item-desc">Notificar ao completar 8h trabalhadas</div>
+      </div>
+      <div class="ios-toggle-switch"><div class="ios-toggle-thumb"></div></div>
+    </div>
+  </div>
+
+  <div class="settings-section-title">Segurança e Biometria</div>
+  <div class="settings-group-card">
+    <div class="settings-item-row">
+      <div>
+        <div class="settings-left-info">Reconhecimento Facial (Face ID)</div>
+        <div class="settings-item-desc">Validado e ativo para batidas</div>
+      </div>
+      <span style="color: #059669; font-weight: 700; font-size: 12px;">Ativo ✓</span>
+    </div>
+    <div class="settings-item-row" style="cursor: pointer;">
+      <div class="settings-left-info">Recadastrar biometria facial</div>
+      <span style="color: #94a3b8; font-size: 16px;">›</span>
+    </div>
+    <div class="settings-item-row" style="cursor: pointer;">
+      <div class="settings-left-info">Alterar senha corporativa</div>
+      <span style="color: #94a3b8; font-size: 16px;">›</span>
+    </div>
+  </div>
+
+  <div class="settings-section-title">Permissões do Dispositivo</div>
+  <div class="settings-group-card">
+    <div class="settings-item-row">
+      <div class="settings-left-info">Geolocalização (GPS)</div>
+      <span style="color: #059669; font-weight: 700; font-size: 11px;">Permitido ✓</span>
+    </div>
+    <div class="settings-item-row">
+      <div class="settings-left-info">Câmera</div>
+      <span style="color: #059669; font-weight: 700; font-size: 11px;">Permitido ✓</span>
+    </div>
+  </div>
+
+  <nav class="bottom-nav-bar" style="margin-top: 10px;">
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Início</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span>Histórico</span>
+    </a>
+    <a href="#" class="nav-item active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      <span>Ajustes</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Minha conta</span>
+    </a>
+  </nav>
+</section>
+
+      </div>
+    </div>
+
+    <!-- 12. Minha Conta -->
+    <div class="screen-wrapper" id="wrap-screen-minha-conta">
+      <div class="screen-card-label">
+        <span class="num-tag">12</span>
+        <span class="name-tag">Minha Conta (Perfil)</span>
+      </div>
+      <div class="mobile-canvas">
+        
+<section class="screen-inner-content" id="screen-minha-conta">
+  <div class="screen-header-bar">
+    <div class="brand-logo-wrap">
+      <div class="brand-icon-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="brand-name">Ponto<span class="teal">azul</span></div>
+    </div>
+  </div>
+
+  <div class="profile-card-top">
+    <div class="profile-avatar-large">MS</div>
+    <div class="profile-name-bold">Marina Souza</div>
+    <div class="profile-role-sub">Desenvolvedora Full Stack Júnior</div>
+    <div class="profile-badge-company">ACME Matriz · São Paulo / SP</div>
+  </div>
+
+  <div class="tag-section">DADOS CORPORATIVOS</div>
+  <div class="profile-details-card">
+    <div class="detail-item-row">
+      <span class="detail-key">Matrícula</span>
+      <span class="detail-val">ACME-2026-0842</span>
+    </div>
+    <div class="detail-item-row">
+      <span class="detail-key">E-mail corporativo</span>
+      <span class="detail-val">marina@acme.com.br</span>
+    </div>
+    <div class="detail-item-row">
+      <span class="detail-key">Departamento</span>
+      <span class="detail-val">Engenharia de Software</span>
+    </div>
+    <div class="detail-item-row">
+      <span class="detail-key">Carga Horária</span>
+      <span class="detail-val">44h semanais (08h diárias)</span>
+    </div>
+    <div class="detail-item-row">
+      <span class="detail-key">Admissão</span>
+      <span class="detail-val">15 de março de 2026</span>
+    </div>
+  </div>
+
+  <button class="btn-secondary-white" style="margin-top: 4px;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    <span>Exportar Espelho de Ponto (PDF)</span>
+  </button>
+
+  <button class="btn-logout-row">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+    <span>Sair do aplicativo</span>
+  </button>
+
+  <nav class="bottom-nav-bar" style="margin-top: 10px;">
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Início</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span>Histórico</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      <span>Ajustes</span>
+    </a>
+    <a href="#" class="nav-item active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Minha conta</span>
+    </a>
+  </nav>
+</section>
+
+      </div>
+    </div>
+
+    <!-- 13. Painel do Gestor -->
+    <div class="screen-wrapper" id="wrap-screen-painel-gestor">
+      <div class="screen-card-label">
+        <span class="num-tag">13</span>
+        <span class="name-tag">Painel do Gestor / RH</span>
+      </div>
+      <div class="mobile-canvas">
+        
+<section class="screen-inner-content" id="screen-painel-gestor">
+  <div class="screen-header-bar">
+    <div class="brand-logo-wrap">
+      <div class="brand-icon-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="brand-name">Ponto<span class="teal">azul</span></div>
+    </div>
+    <div class="user-avatar-badge" style="background: #e0f2fe; color: #0369a1;">RH</div>
+  </div>
+
+  <div class="tag-section">PAINEL DO GESTOR</div>
+  <h1 class="screen-title" style="font-size: 21px;">Gestão de Equipe</h1>
+  <p class="screen-subtitle" style="margin-bottom: 12px;">ACME Matriz · 24 Colaboradores</p>
+
+  <div class="manager-stats-grid">
+    <div class="stat-mini-card">
+      <div class="stat-mini-val present">22</div>
+      <div class="stat-mini-lbl">Presentes</div>
+    </div>
+    <div class="stat-mini-card">
+      <div class="stat-mini-val pending">1</div>
+      <div class="stat-mini-lbl">Solicitação</div>
+    </div>
+    <div class="stat-mini-card">
+      <div class="stat-mini-val absent">1</div>
+      <div class="stat-mini-lbl">Ausente</div>
+    </div>
+  </div>
+
+  <div class="tag-section" style="margin-top: 8px;">SOLICITAÇÃO PENDENTE DE APROVAÇÃO</div>
+  <div class="manager-request-card">
+    <div class="request-card-header">
+      <span class="request-emp-name">Marina Souza</span>
+      <span class="request-badge-pending">● Justificativa Externa</span>
+    </div>
+    <div class="request-desc-text">
+      <strong>Saída fora do raio (1,8 km):</strong> Em atendimento externo no cliente da Av. Paulista.
+    </div>
+    <div style="font-size: 11px; color: #0284c7; font-weight: 600;">
+      📎 comprovante_localizacao.jpg
+    </div>
+    <div class="request-actions-row">
+      <button class="btn-approve">✓ Aprovar</button>
+      <button class="btn-reject">✕ Recusar</button>
+    </div>
+  </div>
+
+  <div class="tag-section" style="margin-top: 8px;">AÇÕES RÁPIDAS</div>
+  <button class="btn-secondary-white" style="margin-top: 4px;">
+    <span>📊 Relatório Geral de Fechamento de Ponto</span>
+  </button>
+  <button class="btn-secondary-white" style="margin-top: 6px;">
+    <span>👥 Ver Lista Completa de Colaboradores</span>
+  </button>
+</section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
