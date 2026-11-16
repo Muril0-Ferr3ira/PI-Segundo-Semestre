@@ -68,7 +68,7 @@ export default function GestorDashboardView({ user, onLogout }) {
           <div>
             <span className="section-category-tag">PORTAL DO GESTOR & RH</span>
             <h2>Olá, {user?.nome || 'Carlos Eduardo'}</h2>
-            <span className="competencia-pill">
+            <span className="competencia-tag">
               Departamento: {dashboard?.departamento || 'Recursos Humanos'} · ACME Matriz
             </span>
           </div>
@@ -106,21 +106,21 @@ export default function GestorDashboardView({ user, onLogout }) {
       <div className="gestor-tabs-bar">
         <button
           type="button"
-          className={`gestor-tab-pill ${activeTab === 'justificativas' ? 'active' : ''}`}
+          className={`gestor-tab-btn ${activeTab === 'justificativas' ? 'active' : ''}`}
           onClick={() => setActiveTab('justificativas')}
         >
           📝 Justificativas Pendentes ({justificativas.length})
         </button>
         <button
           type="button"
-          className={`gestor-tab-pill ${activeTab === 'ajustes' ? 'active' : ''}`}
+          className={`gestor-tab-btn ${activeTab === 'ajustes' ? 'active' : ''}`}
           onClick={() => setActiveTab('ajustes')}
         >
           ⏱️ Ajustes de Ponto ({ajustes.length})
         </button>
         <button
           type="button"
-          className={`gestor-tab-pill ${activeTab === 'equipe' ? 'active' : ''}`}
+          className={`gestor-tab-btn ${activeTab === 'equipe' ? 'active' : ''}`}
           onClick={() => setActiveTab('equipe')}
         >
           👥 Colaboradores da Equipe ({funcionarios.length || 24})
@@ -156,7 +156,7 @@ export default function GestorDashboardView({ user, onLogout }) {
                       </div>
                       <p className="justificativa-quote">"{j.descricao}"</p>
                       {j.anexo && (
-                        <div className="anexo-pill">
+                        <div className="anexo-box">
                           📎 Comprovante: {j.anexo}
                         </div>
                       )}

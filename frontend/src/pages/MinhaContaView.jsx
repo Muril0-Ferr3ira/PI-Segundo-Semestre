@@ -29,7 +29,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           <span className="profile-role-sub">{func?.cargo || 'Colaborador ACME'}</span>
           <span className="profile-email-badge">{user?.email}</span>
 
-          <div className="profile-company-pill">
+          <div className="profile-company-tag">
             <span>🏢 {empresa?.nome || 'ACME Corporation'}</span>
           </div>
 

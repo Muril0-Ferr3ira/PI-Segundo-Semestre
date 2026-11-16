@@ -63,7 +63,7 @@ export default function HistoricoView({ onNavigate }) {
         <div className="sub-header-titles">
           <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
           <h2>Espelho de Ponto & Banco de Horas</h2>
-          <span className="competencia-pill">Competência: Junho / 2026</span>
+          <span className="competencia-tag">Competência: Junho / 2026</span>
         </div>
       </header>
 
@@ -157,7 +157,7 @@ export default function HistoricoView({ onNavigate }) {
                         )}
                       </td>
                       <td className="cell-status">
-                        <span className={`status-pill ${item.status}`}>
+                        <span className={`status-tag ${item.status}`}>
                           {item.status === 'valido' && '✓ Válido'}
                           {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
                           {item.status === 'ajustado' && '✏️ Ajustado'}
@@ -188,7 +188,7 @@ export default function HistoricoView({ onNavigate }) {
                 <div key={item.id} className="ponto-record-mobile-card">
                   <div className="record-card-top">
                     <span className="record-tipo">{item.tipo?.replace('_', ' ')?.toUpperCase()}</span>
-                    <span className={`status-pill ${item.status}`}>
+                    <span className={`status-tag ${item.status}`}>
                       {item.status === 'valido' && '✓ Válido'}
                       {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
                       {item.status === 'ajustado' && '✏️ Ajustado'}

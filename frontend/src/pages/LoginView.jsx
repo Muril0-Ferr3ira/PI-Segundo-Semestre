@@ -83,7 +83,7 @@ export default function LoginView({ onLoginSuccess }) {
       </div>
 
       {error && (
-        <div className="alert-error-box" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
+        <div className="alert-error-box" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '10px 14px', borderRadius: 6, fontSize: 13, marginBottom: 16 }}>
           ⚠️ {error}
         </div>
       )}
@@ -145,10 +145,10 @@ export default function LoginView({ onLoginSuccess }) {
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
           <button
             type="button"
-            className="quick-demo-pill"
+            className="quick-demo-btn"
             style={{
               padding: '6px 14px',
-              borderRadius: 20,
+              borderRadius: 6,
               fontSize: 12,
               fontWeight: 700,
               border: '1px solid #cbd5e1',
@@ -162,10 +162,10 @@ export default function LoginView({ onLoginSuccess }) {
           </button>
           <button
             type="button"
-            className="quick-demo-pill"
+            className="quick-demo-btn"
             style={{
               padding: '6px 14px',
-              borderRadius: 20,
+              borderRadius: 6,
               fontSize: 12,
               fontWeight: 700,
               border: '1px solid #cbd5e1',

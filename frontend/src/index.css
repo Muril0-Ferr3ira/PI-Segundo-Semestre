@@ -285,34 +285,78 @@
 .header-right-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.header-user-chip {
-  display: flex;
+.header-user-btn {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
-  background: #f1f5f9;
-  border-radius: 20px;
+  padding: 6px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px !important;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  border: 1px solid #e2e8f0;
+  transition: all 0.15s ease;
 }
 
-.header-user-chip .chip-name {
-  font-size: 12.5px;
+.header-user-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.user-initial-square {
+  width: 22px;
+  height: 22px;
+  background: #0e656d;
+  color: #52e5f7;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px !important;
+}
+
+.user-label-name {
+  font-size: 13px;
   font-weight: 600;
   color: #1e293b;
 }
 
-.user-avatar-badge.small {
-  width: 26px;
-  height: 26px;
-  font-size: 11px;
+.header-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  background: #ffffff;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  border-radius: 6px !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.header-logout-btn-mobile {
-  display: none;
+.header-logout-btn:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+/* Fallback para caso de herança */
+.header-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px !important;
+  cursor: pointer;
 }
 
 /* Container do Corpo da Tela */
@@ -1732,9 +1776,10 @@
   }
 
   .app-internal-header {
-    padding: 12px 16px;
+    padding: 10px 14px;
   }
 
+  .header-brand-wrap,
   .header-mobile-brand {
     display: block;
   }
@@ -1743,16 +1788,14 @@
     display: none;
   }
 
-  .header-logout-btn-mobile {
-    display: block;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #dc2626;
-    padding: 5px 10px;
-    border-radius: 8px;
+  .header-user-btn {
+    padding: 5px 8px;
     font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
+  }
+
+  .header-logout-btn {
+    padding: 5px 10px;
+    font-size: 12px;
   }
 
   .app-screen-body-container {
@@ -1900,3 +1943,562 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   MODAIS POP-UP FIXOS (BIOMETRIA FACIAL & JUSTIFICATIVA DE PONTO)
+   Conforme Portaria MTE 671 e WCAG AA - Sem Slop de IA
+   ========================================================================== */
+.facial-modal-overlay,
+.modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 999999 !important;
+  background: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* Modal Biometria Facial */
+.facial-screen-content {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-radius: 8px !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  padding: 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.facial-top-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+
+.btn-close-modal {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-close-modal:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+.facial-badge-secure {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #52e5f7 !important;
+  background: rgba(82, 229, 247, 0.12) !important;
+  border: 1px solid rgba(82, 229, 247, 0.25) !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  letter-spacing: 0.3px !important;
+}
+
+.facial-camera-viewport {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.camera-background {
+  width: 100% !important;
+  height: 250px !important;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%) !important;
+  border: 1.5px solid #334155 !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.face-silhouette-target {
+  width: 170px !important;
+  height: 210px !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.target-oval {
+  width: 136px !important;
+  height: 176px !important;
+  border: 2px dashed rgba(82, 229, 247, 0.5) !important;
+  border-radius: 50% !important;
+  position: absolute !important;
+}
+
+.target-corners .corner {
+  position: absolute !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-color: #52e5f7 !important;
+  border-style: solid !important;
+}
+
+.target-corners .top-left {
+  top: 4px !important;
+  left: 4px !important;
+  border-width: 3px 0 0 3px !important;
+}
+
+.target-corners .top-right {
+  top: 4px !important;
+  right: 4px !important;
+  border-width: 3px 3px 0 0 !important;
+}
+
+.target-corners .bottom-left {
+  bottom: 4px !important;
+  left: 4px !important;
+  border-width: 0 0 3px 3px !important;
+}
+
+.target-corners .bottom-right {
+  bottom: 4px !important;
+  right: 4px !important;
+  border-width: 0 3px 3px 0 !important;
+}
+
+.scanning-laser {
+  position: absolute !important;
+  left: 8px !important;
+  right: 8px !important;
+  height: 3px !important;
+  background: #22c55e !important;
+  box-shadow: 0 0 12px #22c55e, 0 0 20px rgba(34, 197, 94, 0.8) !important;
+  border-radius: 2px !important;
+  animation: scanLaserAnim 2.2s infinite ease-in-out !important;
+}
+
+@keyframes scanLaserAnim {
+  0% { top: 20px; opacity: 0.85; }
+  50% { top: 185px; opacity: 1; }
+  100% { top: 20px; opacity: 0.85; }
+}
+
+.scanner-instruction-card {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+  border-radius: 6px !important;
+  padding: 12px 14px !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.status-indicator {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.status-indicator.scanning {
+  color: #52e5f7 !important;
+}
+
+.status-indicator.ready {
+  color: #22c55e !important;
+}
+
+.pulse-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  background: #52e5f7 !important;
+  box-shadow: 0 0 8px #52e5f7 !important;
+  animation: pulseDotAnim 1s infinite alternate !important;
+}
+
+@keyframes pulseDotAnim {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(1.2); opacity: 1; }
+}
+
+.check-icon {
+  font-weight: 900 !important;
+  font-size: 14px !important;
+}
+
+.status-text {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.scanner-hint {
+  font-size: 11.5px !important;
+  color: #94a3b8 !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.facial-actions-bar {
+  display: flex !important;
+  width: 100% !important;
+}
+
+.btn-confirm-biometria {
+  width: 100% !important;
+  padding: 12px 20px !important;
+  background: #334155 !important;
+  color: #94a3b8 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  cursor: not-allowed !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-confirm-biometria.active {
+  background: #52e5f7 !important;
+  color: #083344 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 16px rgba(82, 229, 247, 0.4) !important;
+}
+
+.btn-confirm-biometria.active:hover {
+  background: #38bdf8 !important;
+}
+
+/* Modal Justificativa de Ponto */
+.modal-dialog {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35) !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  padding: 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.modal-header h3 {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  margin: 0 !important;
+}
+
+.modal-header .btn-close {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #64748b !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.modal-header .btn-close:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.justificativa-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.justificativa-form .form-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  text-align: left !important;
+}
+
+.justificativa-form label {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #334155 !important;
+}
+
+.form-select {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  padding: 10px 12px !important;
+  font-size: 13.5px !important;
+  color: #1e293b !important;
+  font-family: inherit !important;
+  outline: none !important;
+  cursor: pointer !important;
+}
+
+.form-select:focus {
+  border-color: #0e656d !important;
+}
+
+.form-textarea {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  padding: 10px 12px !important;
+  font-size: 13.5px !important;
+  color: #1e293b !important;
+  font-family: inherit !important;
+  outline: none !important;
+  resize: vertical !important;
+}
+
+.form-textarea:focus {
+  border-color: #0e656d !important;
+}
+
+.char-counter {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  text-align: right !important;
+  display: block !important;
+}
+
+.file-input-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 12px 14px !important;
+  border: 1.5px dashed #cbd5e1 !important;
+  border-radius: 6px !important;
+  background: #f8fafc !important;
+}
+
+.file-input-wrapper input[type="file"] {
+  font-size: 12.5px !important;
+  color: #475569 !important;
+}
+
+.file-name {
+  font-size: 11.5px !important;
+  color: #64748b !important;
+}
+
+.modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+
+.modal-footer .btn-secondary {
+  padding: 9px 16px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  color: #475569 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.modal-footer .btn-secondary:hover {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+.modal-footer .btn-primary {
+  padding: 9px 20px !important;
+  background: #0e656d !important;
+  border: none !important;
+  border-radius: 6px !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.modal-footer .btn-primary:hover:not(:disabled) {
+  background: #09474d !important;
+}
+
+.modal-footer .btn-primary:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   DIRETRIZ ANTI-SLOP DE IA: ELIMINAÇÃO TOTAL DE FORMATO PÍLULA
+   Substituição por cantos retangulares nítidos de padrão SaaS (Linear/Vercel)
+   ========================================================================== */
+button,
+input[type="button"],
+input[type="submit"],
+.btn,
+.tag,
+.badge,
+.tab-btn,
+.segmented-btn,
+.quick-demo-btn,
+.quick-demo-pill,
+.brand-compliance-pill,
+.brand-compliance-tag,
+.live-clock-pill,
+.live-clock-badge,
+.competencia-pill,
+.competencia-tag,
+.status-pill,
+.status-tag,
+.status-badge-pill,
+.status-badge-tag,
+.stat-pill-summary,
+.stat-badge-summary,
+.justificativa-anexo-pill,
+.justificativa-anexo-box,
+.anexo-pill,
+.anexo-box,
+.profile-company-pill,
+.profile-company-tag,
+.profile-status-box,
+.gestor-tab-pill,
+.gestor-tab-btn,
+.header-user-btn,
+.header-logout-btn,
+.header-user-chip,
+.header-logout-btn-mobile,
+.btn-quick-action,
+.btn-open-justificativa,
+.btn-reject,
+.btn-approve,
+.btn-action-ajustar,
+.btn-create-justificativa,
+.btn-logout-full,
+.login-tab-btn,
+.btn-primary-cyan,
+.location-tag,
+.step-tag,
+.tipo-badge,
+.badge-active {
+  border-radius: 6px !important;
+}
+
+/* Tags pequenas com raio mais refinado (4px) */
+.brand-compliance-tag,
+.brand-compliance-pill,
+.live-clock-badge,
+.competencia-tag,
+.status-tag,
+.status-badge-tag,
+.step-tag,
+.location-tag,
+.user-initial-square,
+.modal-header .btn-close {
+  border-radius: 4px !important;
+}
+
+/* Cards principais com raio elegante (8px) */
+.screen-login,
+.clock-banner,
+.location-status-card,
+.gps-simulation-toggle,
+.out-of-range-banner,
+.central-action-container,
+.journey-card,
+.quick-actions-card,
+.banco-metric-box,
+.historico-records-card,
+.justificativa-card-item,
+.perfil-card-hero,
+.info-group-card,
+.metric-card,
+.pending-review-card,
+.team-member-card,
+.empty-state-box,
+.ponto-record-mobile-card,
+.modal-dialog,
+.facial-screen-content {
+  border-radius: 8px !important;
+}
+
+/* Únicas exceções geométricas permitidas: Avatares circulares e gatilho biométrico de toque */
+.user-avatar-badge,
+.profile-avatar-large,
+.member-avatar,
+.step-bullet,
+.status-indicator-dot,
+.badge-dot,
+.pill-dot,
+.pulse-dot {
+  border-radius: 50% !important;
+}
+
+.btn-biometric-main {
+  border-radius: 50% !important;
+}
+
