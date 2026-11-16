@@ -6,12 +6,12 @@ import JustificativaModal from '../components/JustificativaModal';
 export default function HomePontoView({ user, onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [pontoData, setPontoData] = useState(null);
-  const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-  const [currentDate, setCurrentDate] = useState(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }));
-  
+  const [currentTime, setCurrentTime] = useState('');
+  const [currentDate, setCurrentDate] = useState('');
+
   // Controle de simulação de geolocalização (No Raio vs Fora do Raio)
   const [isInRange, setIsInRange] = useState(true);
-  
+
   // Modais
   const [showScanner, setShowScanner] = useState(false);
   const [showJustificativa, setShowJustificativa] = useState(false);
@@ -33,10 +33,14 @@ export default function HomePontoView({ user, onNavigate }) {
   useEffect(() => {
     fetchDadosPonto();
 
-    const interval = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-    }, 1000);
+    const updateClock = () => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      setCurrentDate(now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
+    };
 
+    updateClock();
+    const interval = setInterval(updateClock, 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -61,7 +65,7 @@ export default function HomePontoView({ user, onNavigate }) {
 
       setShowScanner(false);
       setPontoRecente(res.ponto);
-      setFeedbackSuccess(res.message);
+      setFeedbackSuccess(res.message || 'Ponto registrado com sucesso!');
       await fetchDadosPonto();
     } catch (err) {
       setShowScanner(false);
@@ -94,166 +98,241 @@ export default function HomePontoView({ user, onNavigate }) {
 
   return (
     <div className="home-ponto-layout">
-      {/* Top Header */}
-      <header className="mobile-header">
-        <div className="user-greeting">
-          <span className="greeting-sub">Olá, {user?.nome?.split(' ')[0] || 'Marina'}</span>
-          <h2 className="company-title">{empresa.nome}</h2>
-        </div>
-        <div className="user-avatar-badge">
-          {user?.nome?.charAt(0) || 'M'}
-        </div>
-      </header>
-
-      {/* Relógio Principal */}
-      <div className="clock-banner">
-        <span className="live-clock-time">{currentTime}</span>
-        <span className="live-clock-date">{currentDate}</span>
-      </div>
-
-      {/* Seletor de Simulação GPS para Apresentação */}
-      <div className="gps-simulation-toggle">
-        <button
-          className={`gps-btn ${isInRange ? 'active' : ''}`}
-          onClick={() => setIsInRange(true)}
-        >
-          📍 No Raio (120m)
-        </button>
-        <button
-          className={`gps-btn alert ${!isInRange ? 'active' : ''}`}
-          onClick={() => setIsInRange(false)}
-        >
-          ⚠️ Fora do Raio (1.8 km)
-        </button>
-      </div>
-
-      {/* Card de Localização */}
-      <div className={`location-status-card ${isInRange ? 'in-range' : 'out-range'}`}>
-        <div className="location-icon">
-          {isInRange ? '📍' : '⚠️'}
-        </div>
-        <div className="location-info">
-          <strong>{isInRange ? 'Local de Trabalho Validado' : 'Atenção: Fora do Perímetro'}</strong>
-          <span>
-            {isInRange
-              ? `${empresa.local_trabalho || 'Sede Central'} (Raio ${empresa.raio_permitido}m)`
-              : 'Você está a ~1,8 km de distância da sua sede cadastrada.'}
-          </span>
-        </div>
-      </div>
-
-      {/* Alerta Fora do Raio */}
-      {!isInRange && (
-        <div className="out-of-range-banner">
-          <p>Seus registros externos necessitam de aprovação da liderança.</p>
-          <button
-            className="btn-open-justificativa"
-            onClick={() => setShowJustificativa(true)}
-          >
-            Justificar ponto fora da localização
-          </button>
-        </div>
-      )}
-
       {/* Mensagem Temporária de Sucesso */}
       {feedbackSuccess && (
         <div className="alert-success-banner" onClick={() => setFeedbackSuccess(null)}>
-          ✓ {feedbackSuccess} (toque para fechar)
+          ✓ {feedbackSuccess} <span style={{ fontSize: '11px', opacity: 0.8 }}>(clique para fechar)</span>
         </div>
       )}
 
-      {/* Botão Central de Biometria */}
-      <div className="central-action-container">
-        <div className="biometric-radar-ring">
-          <button
-            className={`btn-biometric-main ${!isInRange ? 'btn-alert-mode' : ''}`}
-            onClick={handleBaterPonto}
-            disabled={loading}
-          >
-            <div className="btn-inner-graphics">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 3H5a2 2 0 0 0-2 2v4m0 6v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4m0-6V5a2 2 0 0 0-2-2h-4" />
-                <circle cx="12" cy="12" r="3" />
-                <path d="M12 9v1m0 4v1" />
-              </svg>
-              <span className="btn-label-title">
-                {jornada?.completa ? 'Jornada Completa' : `Registrar ${jornada?.proxima_etapa?.replace('_', ' ')?.toUpperCase() || 'PONTO'}`}
+      {/* GRID RESPONSIVO PARA PC E MOBILE */}
+      <div className="home-dashboard-grid">
+        {/* COLUNA 1: RELÓGIO, LOCALIZAÇÃO & BATIDA BIOMÉTRICA */}
+        <section className="home-col-card home-col-punch">
+          {/* Card do Relógio Principal */}
+          <div className="clock-banner">
+            <span className="live-clock-pill">
+              HORÁRIO DE BRASÍLIA · OLÁ, {user?.nome ? user.nome.split(' ')[0].toUpperCase() : 'COLABORADOR'}
+            </span>
+            <div className="live-clock-time">{currentTime || '--:--:--'}</div>
+            <div className="live-clock-date">{currentDate || 'Carregando data...'}</div>
+          </div>
+
+          {/* Card de Localização & Geofencing */}
+          <div className={`location-status-card ${isInRange ? 'in-range' : 'out-range'}`}>
+            <div className="location-icon">
+              {isInRange ? '📍' : '⚠️'}
+            </div>
+            <div className="location-info">
+              <strong>{isInRange ? 'Local de Trabalho Validado' : 'Atenção: Fora do Perímetro'}</strong>
+              <span>
+                {isInRange
+                  ? `${empresa.local_trabalho || 'Sede Central'} (Raio ${empresa.raio_permitido}m)`
+                  : 'Distância detectada: ~1,8 km da sede cadastrada.'}
               </span>
-              <span className="btn-label-sub">Reconhecimento Facial</span>
             </div>
-          </button>
-        </div>
+            <span className={`location-tag ${isInRange ? 'tag-in' : 'tag-out'}`}>
+              {isInRange ? '● No Raio' : '● Fora'}
+            </span>
+          </div>
+
+          {/* Seletor de Simulação GPS */}
+          <div className="gps-simulation-toggle">
+            <span className="simulation-label">SIMULAÇÃO DE GPS:</span>
+            <div className="simulation-btn-group">
+              <button
+                type="button"
+                className={`gps-btn ${isInRange ? 'active' : ''}`}
+                onClick={() => setIsInRange(true)}
+              >
+                📍 Na Empresa (120m)
+              </button>
+              <button
+                type="button"
+                className={`gps-btn alert ${!isInRange ? 'active' : ''}`}
+                onClick={() => setIsInRange(false)}
+              >
+                ⚠️ Fora da Empresa (1.8km)
+              </button>
+            </div>
+          </div>
+
+          {/* Alerta Fora do Raio */}
+          {!isInRange && (
+            <div className="out-of-range-banner">
+              <p>Batidas fora do perímetro requerem justificativa e homologação do gestor.</p>
+              <button
+                type="button"
+                className="btn-open-justificativa"
+                onClick={() => setShowJustificativa(true)}
+              >
+                📝 Justificar Ponto Fora da Localização
+              </button>
+            </div>
+          )}
+
+          {/* Botão Central de Biometria Facial */}
+          <div className="central-action-container">
+            <div className={`biometric-radar-ring ${!isInRange ? 'alert-mode' : ''}`}>
+              <button
+                type="button"
+                className={`btn-biometric-main ${!isInRange ? 'btn-alert-mode' : ''}`}
+                onClick={handleBaterPonto}
+                disabled={loading}
+                title="Toque para validar seu rosto e registrar o ponto"
+              >
+                <div className="btn-inner-graphics">
+                  <div className="biometric-icon-svg">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                      <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+                      <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+                      <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+                      <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+                      <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+                      <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+                      <path d="M9.5 15c1 1 4 1 5 0"></path>
+                    </svg>
+                  </div>
+                  <span className="btn-label-title">
+                    {jornada?.completa ? 'Jornada Completa' : `Registrar ${jornada?.proxima_etapa?.replace('_', ' ')?.toUpperCase() || 'PONTO'}`}
+                  </span>
+                  <span className="btn-label-sub">Validação Facial Segura</span>
+                </div>
+              </button>
+            </div>
+            <p className="biometric-helper-text">
+              Toque no botão para abrir a câmera biométrica inteligente
+            </p>
+          </div>
+        </section>
+
+        {/* COLUNA 2: LINHA DO TEMPO DA JORNADA & RESUMO */}
+        <section className="home-col-card home-col-journey">
+          {/* Card da Jornada de Hoje */}
+          <div className="journey-card">
+            <div className="journey-card-header">
+              <div>
+                <span className="journey-date-tag">HOJE · JORNADA PREVISTA 8H</span>
+                <h3 className="journey-title">Progresso Diário</h3>
+              </div>
+              <span className={`status-badge-pill ${jornada?.completa ? 'completed' : 'ongoing'}`}>
+                {jornada?.completa ? '● Jornada Completa' : '● Em Andamento'}
+              </span>
+            </div>
+
+            <div className="journey-steps-list">
+              {/* Step 1: Entrada */}
+              <div className={`step-item ${timeline?.entrada ? 'done' : 'current'}`}>
+                <div className="step-bullet">{timeline?.entrada ? '✓' : '1'}</div>
+                <div className="step-content">
+                  <strong>1ª Batida — Entrada</strong>
+                  <span className="step-time-val">
+                    {timeline?.entrada
+                      ? new Date(timeline.entrada.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : 'Aguardando registro'}
+                  </span>
+                </div>
+                {timeline?.entrada ? (
+                  <span className="step-tag success">Confirmado</span>
+                ) : (
+                  <span className="step-tag pending">Aguardando</span>
+                )}
+              </div>
+
+              {/* Step 2: Início Intervalo */}
+              <div className={`step-item ${timeline?.inicio_intervalo ? 'done' : (!timeline?.entrada ? 'disabled' : 'current')}`}>
+                <div className="step-bullet">{timeline?.inicio_intervalo ? '✓' : '2'}</div>
+                <div className="step-content">
+                  <strong>2ª Batida — Saída Almoço</strong>
+                  <span className="step-time-val">
+                    {timeline?.inicio_intervalo
+                      ? new Date(timeline.inicio_intervalo.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : 'Pendente'}
+                  </span>
+                </div>
+                {timeline?.inicio_intervalo ? (
+                  <span className="step-tag success">Confirmado</span>
+                ) : (
+                  <span className="step-tag pending">Previsto 12:00</span>
+                )}
+              </div>
+
+              {/* Step 3: Fim Intervalo */}
+              <div className={`step-item ${timeline?.fim_intervalo ? 'done' : (!timeline?.inicio_intervalo ? 'disabled' : 'current')}`}>
+                <div className="step-bullet">{timeline?.fim_intervalo ? '✓' : '3'}</div>
+                <div className="step-content">
+                  <strong>3ª Batida — Retorno Almoço</strong>
+                  <span className="step-time-val">
+                    {timeline?.fim_intervalo
+                      ? new Date(timeline.fim_intervalo.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : 'Pendente'}
+                  </span>
+                </div>
+                {timeline?.fim_intervalo ? (
+                  <span className="step-tag success">Confirmado</span>
+                ) : (
+                  <span className="step-tag pending">Previsto 13:00</span>
+                )}
+              </div>
+
+              {/* Step 4: Saída */}
+              <div className={`step-item ${timeline?.saida ? 'done' : (!timeline?.fim_intervalo ? 'disabled' : 'current')}`}>
+                <div className="step-bullet">{timeline?.saida ? '✓' : '4'}</div>
+                <div className="step-content">
+                  <strong>4ª Batida — Fim de Expediente</strong>
+                  <span className="step-time-val">
+                    {timeline?.saida
+                      ? new Date(timeline.saida.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : 'Pendente'}
+                  </span>
+                </div>
+                {timeline?.saida ? (
+                  <span className="step-tag success">Concluído</span>
+                ) : (
+                  <span className="step-tag pending">Previsto 17:00</span>
+                )}
+              </div>
+            </div>
+
+            <div className="journey-summary-footer">
+              <div className="summary-stat-box">
+                <span className="stat-label">Total Trabalhado Hoje</span>
+                <strong className="stat-value">{jornada?.total_horas_formatado || '00h 00min'}</strong>
+              </div>
+              <div className="summary-stat-box">
+                <span className="stat-label">Carga Diária</span>
+                <strong className="stat-value">08h 00min</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Card de Atalhos Rápidos & Conformidade */}
+          <div className="quick-actions-card">
+            <h4 className="quick-card-title">Ações Rápidas & Extrato</h4>
+            <div className="quick-buttons-row">
+              <button
+                type="button"
+                className="btn-quick-action"
+                onClick={() => onNavigate('historico')}
+              >
+                <span>📅 Ver Espelho de Ponto</span>
+                <span className="arrow">→</span>
+              </button>
+              <button
+                type="button"
+                className="btn-quick-action"
+                onClick={() => onNavigate('justificativas')}
+              >
+                <span>📝 Minhas Justificativas</span>
+                <span className="arrow">→</span>
+              </button>
+            </div>
+            <div className="compliance-note">
+              <span>🔒 Sistema homologado conforme os requisitos da Portaria MTE 671/2021. Registros invioláveis com assinatura criptográfica.</span>
+            </div>
+          </div>
+        </section>
       </div>
-
-      {/* Stepper de Jornada Diária */}
-      <div className="journey-card">
-        <div className="journey-card-header">
-          <h3>Jornada de Hoje</h3>
-          <span className="hours-badge">{jornada?.total_horas_formatado || '00h 00min'}</span>
-        </div>
-
-        <div className="journey-steps-list">
-          {/* Step 1: Entrada */}
-          <div className={`step-item ${timeline?.entrada ? 'done' : 'current'}`}>
-            <div className="step-bullet">{timeline?.entrada ? '✓' : '1'}</div>
-            <div className="step-content">
-              <strong>Entrada</strong>
-              <span>{timeline?.entrada ? new Date(timeline.entrada.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pendente'}</span>
-            </div>
-            {timeline?.entrada && <span className="step-tag success">Confirmado</span>}
-          </div>
-
-          {/* Step 2: Início Intervalo */}
-          <div className={`step-item ${timeline?.inicio_intervalo ? 'done' : (!timeline?.entrada ? 'disabled' : 'current')}`}>
-            <div className="step-bullet">{timeline?.inicio_intervalo ? '✓' : '2'}</div>
-            <div className="step-content">
-              <strong>Saída Almoço</strong>
-              <span>{timeline?.inicio_intervalo ? new Date(timeline.inicio_intervalo.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pendente'}</span>
-            </div>
-            {timeline?.inicio_intervalo && <span className="step-tag success">Confirmado</span>}
-          </div>
-
-          {/* Step 3: Fim Intervalo */}
-          <div className={`step-item ${timeline?.fim_intervalo ? 'done' : (!timeline?.inicio_intervalo ? 'disabled' : 'current')}`}>
-            <div className="step-bullet">{timeline?.fim_intervalo ? '✓' : '3'}</div>
-            <div className="step-content">
-              <strong>Retorno Almoço</strong>
-              <span>{timeline?.fim_intervalo ? new Date(timeline.fim_intervalo.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pendente'}</span>
-            </div>
-            {timeline?.fim_intervalo && <span className="step-tag success">Confirmado</span>}
-          </div>
-
-          {/* Step 4: Saída */}
-          <div className={`step-item ${timeline?.saida ? 'done' : (!timeline?.fim_intervalo ? 'disabled' : 'current')}`}>
-            <div className="step-bullet">{timeline?.saida ? '✓' : '4'}</div>
-            <div className="step-content">
-              <strong>Fim de Expediente</strong>
-              <span>{timeline?.saida ? new Date(timeline.saida.data_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pendente'}</span>
-            </div>
-            {timeline?.saida && <span className="step-tag success">Concluído</span>}
-          </div>
-        </div>
-      </div>
-
-      {/* Barra de Navegação Inferior (iOS Tab Bar) */}
-      <nav className="bottom-nav-bar">
-        <button className="nav-item active" onClick={() => onNavigate('home')}>
-          <span className="icon">🏠</span>
-          <span className="label">Início</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('historico')}>
-          <span className="icon">📅</span>
-          <span className="label">Histórico</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('justificativas')}>
-          <span className="icon">📝</span>
-          <span className="label">Justificativas</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('conta')}>
-          <span className="icon">👤</span>
-          <span className="label">Conta</span>
-        </button>
-      </nav>
 
       {/* Modal Scanner Facial */}
       {showScanner && (

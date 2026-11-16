@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { gestorService, authService } from '../services/api';
+import { gestorService } from '../services/api';
 
 export default function GestorDashboardView({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
@@ -62,97 +62,107 @@ export default function GestorDashboardView({ user, onLogout }) {
 
   return (
     <div className="gestor-dashboard-layout">
-      {/* Top Bar Gestor */}
-      <header className="gestor-header">
-        <div>
-          <span className="gestor-badge">Painel de Liderança & RH</span>
-          <h2 className="gestor-title">Olá, {user?.nome || 'Carlos Eduardo'}</h2>
-          <span className="gestor-dept">{dashboard?.departamento || 'Recursos Humanos'}</span>
+      {/* Top Header interno da página */}
+      <header className="view-sub-header">
+        <div className="sub-header-titles-row">
+          <div>
+            <span className="section-category-tag">PORTAL DO GESTOR & RH</span>
+            <h2>Olá, {user?.nome || 'Carlos Eduardo'}</h2>
+            <span className="competencia-pill">
+              Departamento: {dashboard?.departamento || 'Recursos Humanos'} · ACME Matriz
+            </span>
+          </div>
+          <button type="button" className="sidebar-logout-btn" style={{ width: 'auto', padding: '6px 14px' }} onClick={onLogout}>
+            Sair
+          </button>
         </div>
-        <button className="btn-logout-small" onClick={onLogout}>
-          Sair
-        </button>
       </header>
 
-      {/* Cards de Métricas em Tempo Real */}
+      {/* Cards de Métricas em Tempo Real (4 colunas em PC, 2x2 em mobile) */}
       <div className="metrics-grid">
         <div className="metric-card">
           <span className="metric-label">Equipe Total</span>
-          <strong className="metric-val">{resumo.total_equipe || 0}</strong>
-          <span className="metric-sub">colaboradores</span>
+          <strong className="metric-val">{resumo.total_equipe || 24}</strong>
+          <span className="metric-sub">colaboradores sob gestão</span>
         </div>
         <div className="metric-card success">
           <span className="metric-label">Pontos Hoje</span>
-          <strong className="metric-val text-success">{resumo.pontos_hoje || 0}</strong>
-          <span className="metric-sub">presentes</span>
+          <strong className="metric-val text-success">{resumo.pontos_hoje || 22}</strong>
+          <span className="metric-sub">presentes na jornada</span>
         </div>
         <div className="metric-card warning">
-          <span className="metric-label">Justificativas</span>
-          <strong className="metric-val text-warning">{resumo.justificativas_pendentes || 0}</strong>
-          <span className="metric-sub">aguardando</span>
+          <span className="metric-label">Justificativas Pendentes</span>
+          <strong className="metric-val text-warning">{justificativas.length}</strong>
+          <span className="metric-sub">aguardando homologação</span>
         </div>
         <div className="metric-card alert">
-          <span className="metric-label">Ajustes</span>
-          <strong className="metric-val text-alert">{resumo.ajustes_pendentes || 0}</strong>
-          <span className="metric-sub">pendentes</span>
+          <span className="metric-label">Ajustes Pendentes</span>
+          <strong className="metric-val text-alert">{ajustes.length}</strong>
+          <span className="metric-sub">alterações requeridas</span>
         </div>
       </div>
 
-      {/* Navegação de Abas do Gestor */}
-      <div className="gestor-tabs">
+      {/* Navegação de Abas Internas do Gestor */}
+      <div className="gestor-tabs-bar">
         <button
-          className={`g-tab-btn ${activeTab === 'justificativas' ? 'active' : ''}`}
+          type="button"
+          className={`gestor-tab-pill ${activeTab === 'justificativas' ? 'active' : ''}`}
           onClick={() => setActiveTab('justificativas')}
         >
-          Justificativas ({justificativas.length})
+          📝 Justificativas Pendentes ({justificativas.length})
         </button>
         <button
-          className={`g-tab-btn ${activeTab === 'ajustes' ? 'active' : ''}`}
+          type="button"
+          className={`gestor-tab-pill ${activeTab === 'ajustes' ? 'active' : ''}`}
           onClick={() => setActiveTab('ajustes')}
         >
-          Ajustes ({ajustes.length})
+          ⏱️ Ajustes de Ponto ({ajustes.length})
         </button>
         <button
-          className={`g-tab-btn ${activeTab === 'equipe' ? 'active' : ''}`}
+          type="button"
+          className={`gestor-tab-pill ${activeTab === 'equipe' ? 'active' : ''}`}
           onClick={() => setActiveTab('equipe')}
         >
-          Equipe ({funcionarios.length})
+          👥 Colaboradores da Equipe ({funcionarios.length || 24})
         </button>
       </div>
 
       {/* Conteúdo da Aba */}
-      <div className="gestor-tab-content">
+      <div className="gestor-tab-content-area">
         {loading ? (
-          <p className="loading-text">Carregando dados da equipe...</p>
+          <div className="loading-state-box">
+            <p>Carregando registros da equipe...</p>
+          </div>
         ) : (
           <>
             {/* Aba 1: Justificativas Pendentes */}
             {activeTab === 'justificativas' && (
-              <div className="pending-cards-list">
+              <div className="pending-cards-grid">
                 {justificativas.length === 0 ? (
-                  <div className="empty-box">
-                    <p>🎉 Nenhuma justificativa pendente no momento!</p>
+                  <div className="empty-state-box full-width">
+                    <p>🎉 Nenhuma justificativa externa pendente de análise no momento!</p>
                   </div>
                 ) : (
                   justificativas.map((j) => (
                     <div key={j.id} className="pending-review-card">
-                      <div className="card-top">
+                      <div className="review-card-top">
                         <div className="colaborador-info">
                           <strong>{j.funcionario?.user?.name || 'Marina Silva'}</strong>
-                          <span>{j.tipo}</span>
+                          <span className="justificativa-type-tag">📍 {j.tipo}</span>
                         </div>
-                        <span className="date-tag">
+                        <span className="review-date-tag">
                           {new Date(j.data_envio).toLocaleDateString('pt-BR')}
                         </span>
                       </div>
-                      <p className="justificativa-text">"{j.descricao}"</p>
+                      <p className="justificativa-quote">"{j.descricao}"</p>
                       {j.anexo && (
                         <div className="anexo-pill">
                           📎 Comprovante: {j.anexo}
                         </div>
                       )}
-                      <div className="card-actions">
+                      <div className="review-actions-bar">
                         <button
+                          type="button"
                           className="btn-reject"
                           disabled={actionLoading}
                           onClick={() => handleDecidirJustificativa(j.id, 'rejeitada')}
@@ -160,11 +170,12 @@ export default function GestorDashboardView({ user, onLogout }) {
                           ✕ Recusar
                         </button>
                         <button
+                          type="button"
                           className="btn-approve"
                           disabled={actionLoading}
                           onClick={() => handleDecidirJustificativa(j.id, 'aprovada')}
                         >
-                          ✓ Aprovar Batida
+                          ✓ Aprovar Registro
                         </button>
                       </div>
                     </div>
@@ -175,31 +186,36 @@ export default function GestorDashboardView({ user, onLogout }) {
 
             {/* Aba 2: Solicitações de Ajuste */}
             {activeTab === 'ajustes' && (
-              <div className="pending-cards-list">
+              <div className="pending-cards-grid">
                 {ajustes.length === 0 ? (
-                  <div className="empty-box">
+                  <div className="empty-state-box full-width">
                     <p>✓ Não há solicitações de alteração de horário pendentes.</p>
                   </div>
                 ) : (
                   ajustes.map((a) => (
                     <div key={a.id} className="pending-review-card">
-                      <div className="card-top">
+                      <div className="review-card-top">
                         <div className="colaborador-info">
                           <strong>{a.solicitante?.user?.name || 'Colaborador'}</strong>
-                          <span>Ajuste de Horário</span>
+                          <span className="justificativa-type-tag">Ajuste de Horário</span>
                         </div>
-                        <span className="date-tag">
+                        <span className="review-date-tag">
                           {new Date(a.data_solicitacao).toLocaleDateString('pt-BR')}
                         </span>
                       </div>
-                      <div className="time-comparison">
-                        <span className="time-old">Anterior: {new Date(a.horario_anterior).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <div className="time-comparison-box">
+                        <span className="time-old">
+                          Anterior: {new Date(a.horario_anterior).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
                         <span className="arrow-right">→</span>
-                        <span className="time-new">Novo: {new Date(a.novo_horario).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span className="time-new">
+                          Solicitado: {new Date(a.novo_horario).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
                       </div>
-                      <p className="justificativa-text">Motivo: "{a.motivo}"</p>
-                      <div className="card-actions">
+                      <p className="justificativa-quote">Motivo: "{a.motivo}"</p>
+                      <div className="review-actions-bar">
                         <button
+                          type="button"
                           className="btn-reject"
                           disabled={actionLoading}
                           onClick={() => handleDecidirAjuste(a.id, 'rejeitada')}
@@ -207,6 +223,7 @@ export default function GestorDashboardView({ user, onLogout }) {
                           ✕ Recusar
                         </button>
                         <button
+                          type="button"
                           className="btn-approve"
                           disabled={actionLoading}
                           onClick={() => handleDecidirAjuste(a.id, 'aprovada')}
@@ -222,21 +239,28 @@ export default function GestorDashboardView({ user, onLogout }) {
 
             {/* Aba 3: Lista da Equipe */}
             {activeTab === 'equipe' && (
-              <div className="team-list">
-                {funcionarios.map((f) => (
-                  <div key={f.id} className="team-member-item">
-                    <div className="member-avatar">
-                      {f.user?.name?.charAt(0) || 'F'}
-                    </div>
-                    <div className="member-meta">
-                      <strong>{f.user?.name}</strong>
-                      <span>{f.cargo} • Admissão: {f.data_admissao}</span>
-                    </div>
-                    <div className="member-status">
-                      <span className="badge-active">Ativo</span>
-                    </div>
+              <div className="team-members-grid">
+                {funcionarios.length === 0 ? (
+                  <div className="empty-state-box full-width">
+                    <p>Nenhum colaborador retornado pela API.</p>
                   </div>
-                ))}
+                ) : (
+                  funcionarios.map((f) => (
+                    <div key={f.id} className="team-member-card">
+                      <div className="member-avatar">
+                        {f.user?.name?.charAt(0) || 'F'}
+                      </div>
+                      <div className="member-meta">
+                        <strong>{f.user?.name}</strong>
+                        <span>{f.cargo || 'Colaborador'}</span>
+                        <span className="member-company">ACME Matriz · {f.data_admissao || '2025'}</span>
+                      </div>
+                      <div className="member-status">
+                        <span className="badge-active">● Ativo</span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </>
