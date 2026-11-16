@@ -45,9 +45,7 @@ export default function ResponsiveAppLayout({
 
   return (
     <div className="responsive-app-shell">
-      {/* SIDEBAR PARA DESKTOP / TABLET (>= 860px) */}
       <aside className="app-desktop-sidebar">
-        {/* Identidade Visual Pontoazul */}
         <div className="sidebar-brand-box">
           <div className="brand-logo-wrap">
             <div className="brand-icon-box">
@@ -63,7 +61,6 @@ export default function ResponsiveAppLayout({
           <span className="brand-compliance-tag">PORTARIA 671 MTE</span>
         </div>
 
-        {/* Card do Usuário Logado */}
         <div className="sidebar-user-card" onClick={() => onNavigate('conta')} title="Ver meu perfil">
           <div className="user-avatar-badge">{userInitial}</div>
           <div className="sidebar-user-info">
@@ -76,7 +73,6 @@ export default function ResponsiveAppLayout({
           </div>
         </div>
 
-        {/* Menu de Navegação Interno do Site */}
         <nav className="sidebar-nav-menu" aria-label="Navegação Principal">
           <div className="sidebar-menu-heading">MENU PRINCIPAL</div>
           {navItems.map((item) => {
@@ -95,26 +91,19 @@ export default function ResponsiveAppLayout({
           })}
         </nav>
 
-        {/* Rodapé da Sidebar */}
         <div className="sidebar-footer">
           <div className="system-status-indicator">
             <span className="status-dot-pulse"></span>
             <span className="status-text">Biometria & GPS Ativos</span>
           </div>
           <button type="button" className="sidebar-logout-btn" onClick={onLogout}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
+            <LogOut size={14} style={{ marginRight: 6 }} />
             <span>Encerrar Sessão</span>
           </button>
         </div>
       </aside>
 
-      {/* ÁREA PRINCIPAL DA APLICAÇÃO */}
       <div className="app-main-viewport">
-        {/* CABEÇALHO SUPERIOR INTERNO (Dentro da página) */}
         <header className="app-internal-header">
           <div className="header-brand-wrap">
             <div className="brand-icon-box small">
@@ -155,12 +144,10 @@ export default function ResponsiveAppLayout({
           </div>
         </header>
 
-        {/* CONTEÚDO DA TELA ATIVA */}
         <main className="app-screen-body-container">
           {children}
         </main>
 
-        {/* NAVEGAÇÃO INFERIOR PARA MOBILE (< 860px) */}
         <nav className="mobile-bottom-tab-bar" aria-label="Navegação Mobile">
           {navItems.map((item) => {
             const isActive = currentScreen === item.id;

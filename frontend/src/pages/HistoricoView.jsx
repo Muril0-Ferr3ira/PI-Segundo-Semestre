@@ -56,7 +56,6 @@ export default function HistoricoView({ onNavigate }) {
 
   return (
     <div className="historico-layout">
-      {/* Top Header interno da página */}
       <header className="view-sub-header">
         <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <ArrowLeft size={14} />
@@ -69,7 +68,6 @@ export default function HistoricoView({ onNavigate }) {
         </div>
       </header>
 
-      {/* Grid de Métricas do Banco de Horas (Responsivo: 4 colunas em PC, 2x2 em mobile) */}
       <div className="banco-metric-grid">
         <div className="banco-metric-box highlight">
           <span className="metric-box-label">Saldo do Banco de Horas</span>
@@ -116,7 +114,6 @@ export default function HistoricoView({ onNavigate }) {
         </div>
       </div>
 
-      {/* Seção com a Lista / Tabela de Registros de Batida */}
       <section className="historico-records-card">
         <div className="records-card-header">
           <div>
@@ -135,7 +132,6 @@ export default function HistoricoView({ onNavigate }) {
           </div>
         ) : (
           <div className="ponto-records-container">
-            {/* Tabela Responsiva para Desktop */}
             <div className="records-desktop-table-wrap">
               <table className="records-table">
                 <thead>

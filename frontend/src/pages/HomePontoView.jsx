@@ -9,11 +9,8 @@ export default function HomePontoView({ user, onNavigate }) {
   const [pontoData, setPontoData] = useState(null);
   const [currentTime, setCurrentTime] = useState('');
   const [currentDate, setCurrentDate] = useState('');
-
-  // Controle de simulação de geolocalização (No Raio vs Fora do Raio)
   const [isInRange, setIsInRange] = useState(true);
 
-  // Modais
   const [showScanner, setShowScanner] = useState(false);
   const [showJustificativa, setShowJustificativa] = useState(false);
   const [pontoRecente, setPontoRecente] = useState(null);
@@ -52,10 +49,9 @@ export default function HomePontoView({ user, onNavigate }) {
   const handleConfirmarBiometria = async () => {
     try {
       setLoading(true);
-      // Coordenadas simuladas com base no estado selecionado
       const coords = isInRange
-        ? { latitude: -23.550520, longitude: -46.633308 } // Matriz
-        : { latitude: -23.650000, longitude: -46.750000 }; // 1.8km fora
+        ? { latitude: -23.550520, longitude: -46.633308 }
+        : { latitude: -23.650000, longitude: -46.750000 };
 
       const res = await pontoService.registrar({
         latitude: coords.latitude,
@@ -99,20 +95,16 @@ export default function HomePontoView({ user, onNavigate }) {
 
   return (
     <div className="home-ponto-layout">
-      {/* Mensagem Temporária de Sucesso */}
       {feedbackSuccess && (
-        <div className="alert-success-banner" onClick={() => setFeedbackSuccess(null)} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="alert-success-banner" onClick={() => setFeedbackSuccess(null)}>
           <CheckCircle2 size={16} />
           <span>{feedbackSuccess}</span>
           <span style={{ fontSize: '11px', opacity: 0.8, marginLeft: 'auto' }}>(clique para fechar)</span>
         </div>
       )}
 
-      {/* GRID RESPONSIVO PARA PC E MOBILE */}
       <div className="home-dashboard-grid">
-        {/* COLUNA 1: RELÓGIO, LOCALIZAÇÃO & BATIDA BIOMÉTRICA */}
         <section className="home-col-card home-col-punch">
-          {/* Card do Relógio Principal */}
           <div className="clock-banner">
             <span className="live-clock-badge">
               HORÁRIO DE BRASÍLIA · OLÁ, {user?.nome ? user.nome.split(' ')[0].toUpperCase() : 'COLABORADOR'}
@@ -121,7 +113,6 @@ export default function HomePontoView({ user, onNavigate }) {
             <div className="live-clock-date">{currentDate || 'Carregando data...'}</div>
           </div>
 
-          {/* Card de Localização & Geofencing */}
           <div className={`location-status-card ${isInRange ? 'in-range' : 'out-range'}`}>
             <div className="location-icon">
               {isInRange ? <MapPin size={22} color="#059669" /> : <AlertTriangle size={22} color="#dc2626" />}
@@ -139,7 +130,6 @@ export default function HomePontoView({ user, onNavigate }) {
             </span>
           </div>
 
-          {/* Seletor de Simulação GPS */}
           <div className="gps-simulation-toggle">
             <span className="simulation-label">SIMULAÇÃO DE GPS:</span>
             <div className="simulation-btn-group">
@@ -148,7 +138,7 @@ export default function HomePontoView({ user, onNavigate }) {
                 className={`gps-btn ${isInRange ? 'active' : ''}`}
                 onClick={() => setIsInRange(true)}
               >
-                <MapPin size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
+                <MapPin size={13} style={{ marginRight: 4 }} />
                 <span>Na Empresa (120m)</span>
               </button>
               <button
@@ -156,13 +146,12 @@ export default function HomePontoView({ user, onNavigate }) {
                 className={`gps-btn alert ${!isInRange ? 'active' : ''}`}
                 onClick={() => setIsInRange(false)}
               >
-                <AlertTriangle size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
+                <AlertTriangle size={13} style={{ marginRight: 4 }} />
                 <span>Fora da Empresa (1.8km)</span>
               </button>
             </div>
           </div>
 
-          {/* Alerta Fora do Raio */}
           {!isInRange && (
             <div className="out-of-range-banner">
               <p>Batidas fora do perímetro requerem justificativa e homologação do gestor.</p>
@@ -171,13 +160,12 @@ export default function HomePontoView({ user, onNavigate }) {
                 className="btn-open-justificativa"
                 onClick={() => setShowJustificativa(true)}
               >
-                <FileText size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />
+                <FileText size={14} style={{ marginRight: 6 }} />
                 <span>Justificar Ponto Fora da Localização</span>
               </button>
             </div>
           )}
 
-          {/* Botão Central de Biometria Facial */}
           <div className="central-action-container">
             <div className={`biometric-radar-ring ${!isInRange ? 'alert-mode' : ''}`}>
               <button
@@ -189,14 +177,14 @@ export default function HomePontoView({ user, onNavigate }) {
               >
                 <div className="btn-inner-graphics">
                   <div className="biometric-icon-svg">
-                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                      <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
-                      <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
-                      <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
-                      <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
-                      <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
-                      <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
-                      <path d="M9.5 15c1 1 4 1 5 0"></path>
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                      <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+                      <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+                      <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                      <path d="M16 20h2a2 2 0 0 0 2-2v-2" />
+                      <circle cx="9" cy="10" r="1" fill="currentColor" />
+                      <circle cx="15" cy="10" r="1" fill="currentColor" />
+                      <path d="M9.5 15c1 1 4 1 5 0" />
                     </svg>
                   </div>
                   <span className="btn-label-title">
@@ -207,14 +195,14 @@ export default function HomePontoView({ user, onNavigate }) {
               </button>
             </div>
             <p className="biometric-helper-text">
-              Toque no botão para abrir a câmera biométrica inteligente
+              {isInRange
+                ? 'Toque no leitor acima para capturar sua biometria facial'
+                : 'Fora do raio permitido. Será solicitada justificativa.'}
             </p>
           </div>
         </section>
 
-        {/* COLUNA 2: LINHA DO TEMPO DA JORNADA & RESUMO */}
         <section className="home-col-card home-col-journey">
-          {/* Card da Jornada de Hoje */}
           <div className="journey-card">
             <div className="journey-card-header">
               <div>
@@ -227,7 +215,6 @@ export default function HomePontoView({ user, onNavigate }) {
             </div>
 
             <div className="journey-steps-list">
-              {/* Step 1: Entrada */}
               <div className={`step-item ${timeline?.entrada ? 'done' : 'current'}`}>
                 <div className="step-bullet">{timeline?.entrada ? <Check size={13} strokeWidth={3} /> : '1'}</div>
                 <div className="step-content">
@@ -238,14 +225,11 @@ export default function HomePontoView({ user, onNavigate }) {
                       : 'Aguardando registro'}
                   </span>
                 </div>
-                {timeline?.entrada ? (
-                  <span className="step-tag success">Confirmado</span>
-                ) : (
-                  <span className="step-tag pending">Aguardando</span>
-                )}
+                <span className={`step-tag ${timeline?.entrada ? 'success' : 'pending'}`}>
+                  {timeline?.entrada ? 'Confirmado' : 'Aguardando'}
+                </span>
               </div>
 
-              {/* Step 2: Início Intervalo */}
               <div className={`step-item ${timeline?.inicio_intervalo ? 'done' : (!timeline?.entrada ? 'disabled' : 'current')}`}>
                 <div className="step-bullet">{timeline?.inicio_intervalo ? <Check size={13} strokeWidth={3} /> : '2'}</div>
                 <div className="step-content">
@@ -256,14 +240,11 @@ export default function HomePontoView({ user, onNavigate }) {
                       : 'Pendente'}
                   </span>
                 </div>
-                {timeline?.inicio_intervalo ? (
-                  <span className="step-tag success">Confirmado</span>
-                ) : (
-                  <span className="step-tag pending">Previsto 12:00</span>
-                )}
+                <span className={`step-tag ${timeline?.inicio_intervalo ? 'success' : 'pending'}`}>
+                  {timeline?.inicio_intervalo ? 'Confirmado' : 'Previsto 12:00'}
+                </span>
               </div>
 
-              {/* Step 3: Fim Intervalo */}
               <div className={`step-item ${timeline?.fim_intervalo ? 'done' : (!timeline?.inicio_intervalo ? 'disabled' : 'current')}`}>
                 <div className="step-bullet">{timeline?.fim_intervalo ? <Check size={13} strokeWidth={3} /> : '3'}</div>
                 <div className="step-content">
@@ -274,14 +255,11 @@ export default function HomePontoView({ user, onNavigate }) {
                       : 'Pendente'}
                   </span>
                 </div>
-                {timeline?.fim_intervalo ? (
-                  <span className="step-tag success">Confirmado</span>
-                ) : (
-                  <span className="step-tag pending">Previsto 13:00</span>
-                )}
+                <span className={`step-tag ${timeline?.fim_intervalo ? 'success' : 'pending'}`}>
+                  {timeline?.fim_intervalo ? 'Confirmado' : 'Previsto 13:00'}
+                </span>
               </div>
 
-              {/* Step 4: Saída */}
               <div className={`step-item ${timeline?.saida ? 'done' : (!timeline?.fim_intervalo ? 'disabled' : 'current')}`}>
                 <div className="step-bullet">{timeline?.saida ? <Check size={13} strokeWidth={3} /> : '4'}</div>
                 <div className="step-content">
@@ -292,11 +270,9 @@ export default function HomePontoView({ user, onNavigate }) {
                       : 'Pendente'}
                   </span>
                 </div>
-                {timeline?.saida ? (
-                  <span className="step-tag success">Concluído</span>
-                ) : (
-                  <span className="step-tag pending">Previsto 17:00</span>
-                )}
+                <span className={`step-tag ${timeline?.saida ? 'success' : 'pending'}`}>
+                  {timeline?.saida ? 'Concluído' : 'Previsto 17:00'}
+                </span>
               </div>
             </div>
 
@@ -312,7 +288,6 @@ export default function HomePontoView({ user, onNavigate }) {
             </div>
           </div>
 
-          {/* Card de Atalhos Rápidos & Conformidade */}
           <div className="quick-actions-card">
             <h4 className="quick-card-title">Ações Rápidas & Extrato</h4>
             <div className="quick-buttons-row">
@@ -347,7 +322,6 @@ export default function HomePontoView({ user, onNavigate }) {
         </section>
       </div>
 
-      {/* Modal Scanner Facial */}
       {showScanner && (
         <FacialScannerModal
           loading={loading}
@@ -356,7 +330,6 @@ export default function HomePontoView({ user, onNavigate }) {
         />
       )}
 
-      {/* Modal Justificativa */}
       {showJustificativa && (
         <JustificativaModal
           pontoId={pontoRecente?.id}

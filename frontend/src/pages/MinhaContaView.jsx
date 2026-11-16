@@ -8,7 +8,6 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
 
   return (
     <div className="minha-conta-layout">
-      {/* Top Header interno da página */}
       <header className="view-sub-header">
         <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <ArrowLeft size={14} />
@@ -20,9 +19,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
         </div>
       </header>
 
-      {/* Grid Responsivo de 2 Colunas no Desktop */}
       <div className="perfil-responsive-grid">
-        {/* Coluna 1: Cartão de Perfil Principal */}
         <section className="perfil-card-hero">
           <div className="profile-avatar-large">
             {initial}
@@ -49,9 +46,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           </div>
         </section>
 
-        {/* Coluna 2: Dados Contratuais e Segurança */}
         <section className="perfil-details-column">
-          {/* Card: Vínculo Empregatício */}
           <div className="info-group-card">
             <div className="group-card-header">
               <span className="group-card-icon">
@@ -86,7 +81,6 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
             </div>
           </div>
 
-          {/* Card: Segurança & Validação Biometria */}
           <div className="info-group-card">
             <div className="group-card-header">
               <span className="group-card-icon">

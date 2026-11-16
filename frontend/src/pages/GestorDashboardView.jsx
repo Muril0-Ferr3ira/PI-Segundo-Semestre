@@ -63,7 +63,6 @@ export default function GestorDashboardView({ user, onLogout }) {
 
   return (
     <div className="gestor-dashboard-layout">
-      {/* Top Header interno da página */}
       <header className="view-sub-header">
         <div className="sub-header-titles-row">
           <div>
@@ -85,7 +84,6 @@ export default function GestorDashboardView({ user, onLogout }) {
         </div>
       </header>
 
-      {/* Cards de Métricas em Tempo Real (4 colunas em PC, 2x2 em mobile) */}
       <div className="metrics-grid">
         <div className="metric-card">
           <span className="metric-label">Equipe Total</span>
@@ -109,7 +107,6 @@ export default function GestorDashboardView({ user, onLogout }) {
         </div>
       </div>
 
-      {/* Navegação de Abas Internas do Gestor */}
       <div className="gestor-tabs-bar">
         <button
           type="button"
@@ -140,7 +137,6 @@ export default function GestorDashboardView({ user, onLogout }) {
         </button>
       </div>
 
-      {/* Conteúdo da Aba */}
       <div className="gestor-tab-content-area">
         {loading ? (
           <div className="loading-state-box">
@@ -148,7 +144,6 @@ export default function GestorDashboardView({ user, onLogout }) {
           </div>
         ) : (
           <>
-            {/* Aba 1: Justificativas Pendentes */}
             {activeTab === 'justificativas' && (
               <div className="pending-cards-grid">
                 {justificativas.length === 0 ? (
@@ -206,7 +201,6 @@ export default function GestorDashboardView({ user, onLogout }) {
               </div>
             )}
 
-            {/* Aba 2: Solicitações de Ajuste */}
             {activeTab === 'ajustes' && (
               <div className="pending-cards-grid">
                 {ajustes.length === 0 ? (
@@ -264,7 +258,6 @@ export default function GestorDashboardView({ user, onLogout }) {
               </div>
             )}
 
-            {/* Aba 3: Lista da Equipe */}
             {activeTab === 'equipe' && (
               <div className="team-members-grid">
                 {funcionarios.length === 0 ? (
