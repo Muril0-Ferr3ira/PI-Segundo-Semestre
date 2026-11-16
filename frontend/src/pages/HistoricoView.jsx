@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ArrowLeft, CheckCircle2, AlertTriangle, MapPin, Check, Edit3, Hourglass, Calendar, X } from 'lucide-react';
 import { pontoService, ajusteService } from '../services/api';
 
 export default function HistoricoView({ onNavigate }) {
@@ -57,8 +58,9 @@ export default function HistoricoView({ onNavigate }) {
     <div className="historico-layout">
       {/* Top Header interno da página */}
       <header className="view-sub-header">
-        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
-          ← Voltar para Início
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <ArrowLeft size={14} />
+          <span>Voltar para Início</span>
         </button>
         <div className="sub-header-titles">
           <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
@@ -74,8 +76,18 @@ export default function HistoricoView({ onNavigate }) {
           <div className={`metric-box-value ${banco.saldo_minutos >= 0 ? 'text-positive' : 'text-negative'}`}>
             {banco.saldo_formatado || '+00h 00min'}
           </div>
-          <span className="metric-box-sub">
-            {banco.saldo_minutos >= 0 ? '✓ Saldo Positivo Acumulado' : '⚠️ Débito a Compensar'}
+          <span className="metric-box-sub" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            {banco.saldo_minutos >= 0 ? (
+              <>
+                <CheckCircle2 size={12} color="#059669" />
+                <span>Saldo Positivo Acumulado</span>
+              </>
+            ) : (
+              <>
+                <AlertTriangle size={12} color="#dc2626" />
+                <span>Débito a Compensar</span>
+              </>
+            )}
           </span>
         </div>
 
@@ -151,17 +163,23 @@ export default function HistoricoView({ onNavigate }) {
                       </td>
                       <td className="cell-location">
                         {item.status === 'fora_do_raio' ? (
-                          <span className="text-alert">⚠️ Fora do Perímetro</span>
+                          <span className="text-alert" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <AlertTriangle size={12} />
+                            <span>Fora do Perímetro</span>
+                          </span>
                         ) : (
-                          <span className="text-positive">📍 ACME Matriz (Validado)</span>
+                          <span className="text-positive" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <MapPin size={12} />
+                            <span>ACME Matriz (Validado)</span>
+                          </span>
                         )}
                       </td>
                       <td className="cell-status">
-                        <span className={`status-tag ${item.status}`}>
-                          {item.status === 'valido' && '✓ Válido'}
-                          {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
-                          {item.status === 'ajustado' && '✏️ Ajustado'}
-                          {item.status === 'pendente' && '⏳ Em Análise'}
+                        <span className={`status-tag ${item.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {item.status === 'valido' && <><Check size={11} strokeWidth={3} /> Válido</>}
+                          {item.status === 'fora_do_raio' && <><AlertTriangle size={11} /> Fora do Raio</>}
+                          {item.status === 'ajustado' && <><Edit3 size={11} /> Ajustado</>}
+                          {item.status === 'pendente' && <><Hourglass size={11} /> Em Análise</>}
                         </span>
                       </td>
                       <td className="cell-action" style={{ textAlign: 'right' }}>
@@ -188,17 +206,20 @@ export default function HistoricoView({ onNavigate }) {
                 <div key={item.id} className="ponto-record-mobile-card">
                   <div className="record-card-top">
                     <span className="record-tipo">{item.tipo?.replace('_', ' ')?.toUpperCase()}</span>
-                    <span className={`status-tag ${item.status}`}>
-                      {item.status === 'valido' && '✓ Válido'}
-                      {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
-                      {item.status === 'ajustado' && '✏️ Ajustado'}
-                      {item.status === 'pendente' && '⏳ Pendente'}
+                    <span className={`status-tag ${item.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      {item.status === 'valido' && <><Check size={11} strokeWidth={3} /> Válido</>}
+                      {item.status === 'fora_do_raio' && <><AlertTriangle size={11} /> Fora do Raio</>}
+                      {item.status === 'ajustado' && <><Edit3 size={11} /> Ajustado</>}
+                      {item.status === 'pendente' && <><Hourglass size={11} /> Pendente</>}
                     </span>
                   </div>
                   <div className="record-card-mid">
-                    <span className="record-data-hora">
-                      📅 {new Date(item.data_hora).toLocaleDateString('pt-BR')} às{' '}
-                      {new Date(item.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    <span className="record-data-hora" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <Calendar size={12} />
+                      <span>
+                        {new Date(item.data_hora).toLocaleDateString('pt-BR')} às{' '}
+                        {new Date(item.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                      </span>
                     </span>
                   </div>
                   <div className="record-card-bottom">
@@ -226,7 +247,9 @@ export default function HistoricoView({ onNavigate }) {
           <div className="modal-dialog">
             <div className="modal-header">
               <h3>Solicitar Ajuste de Ponto</h3>
-              <button type="button" className="btn-close" onClick={() => setShowAjusteModal(false)}>✕</button>
+              <button type="button" className="btn-close" onClick={() => setShowAjusteModal(false)}>
+                <X size={15} />
+              </button>
             </div>
             <form onSubmit={handleSolicitarAjuste} className="modal-body-form">
               <div className="registro-alvo-box">

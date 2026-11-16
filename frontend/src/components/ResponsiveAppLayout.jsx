@@ -1,4 +1,5 @@
 import React from 'react';
+import { Clock, Calendar, FileText, User, LayoutDashboard, MapPin, LogOut } from 'lucide-react';
 
 export default function ResponsiveAppLayout({
   user,
@@ -15,14 +16,14 @@ export default function ResponsiveAppLayout({
 
   const navItems = isGestor
     ? [
-        { id: 'gestor', label: 'Painel do Gestor', icon: '🏢' },
-        { id: 'conta', label: 'Minha Conta', icon: '👤' },
+        { id: 'gestor', label: 'Painel do Gestor', icon: <LayoutDashboard size={18} strokeWidth={2.2} /> },
+        { id: 'conta', label: 'Minha Conta', icon: <User size={18} strokeWidth={2.2} /> },
       ]
     : [
-        { id: 'home', label: 'Início', icon: '🏠' },
-        { id: 'historico', label: 'Histórico', icon: '📅' },
-        { id: 'justificativas', label: 'Justificativas', icon: '📝' },
-        { id: 'conta', label: 'Conta', icon: '👤' },
+        { id: 'home', label: 'Início', icon: <Clock size={18} strokeWidth={2.2} /> },
+        { id: 'historico', label: 'Histórico', icon: <Calendar size={18} strokeWidth={2.2} /> },
+        { id: 'justificativas', label: 'Justificativas', icon: <FileText size={18} strokeWidth={2.2} /> },
+        { id: 'conta', label: 'Conta', icon: <User size={18} strokeWidth={2.2} /> },
       ];
 
   const getScreenTitle = () => {
@@ -68,7 +69,10 @@ export default function ResponsiveAppLayout({
           <div className="sidebar-user-info">
             <strong className="sidebar-user-name">{user?.nome || 'Marina Silva'}</strong>
             <span className="sidebar-user-role">{userCargo}</span>
-            <span className="sidebar-user-company">📍 {empresaNome}</span>
+            <span className="sidebar-user-company">
+              <MapPin size={11} style={{ display: 'inline-block', marginRight: 4, verticalAlign: 'middle' }} />
+              {empresaNome}
+            </span>
           </div>
         </div>
 
@@ -145,7 +149,8 @@ export default function ResponsiveAppLayout({
               onClick={onLogout}
               title="Encerrar Sessão"
             >
-              Sair
+              <LogOut size={13} style={{ marginRight: 5, verticalAlign: 'middle' }} />
+              <span>Sair</span>
             </button>
           </div>
         </header>

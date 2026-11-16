@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { X, ShieldCheck, Check, Camera } from 'lucide-react';
 
 export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
   const [scanStep, setScanStep] = useState('scanning'); // 'scanning', 'detected'
@@ -15,10 +16,18 @@ export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
     <div className="facial-modal-overlay">
       <div className="facial-screen-content">
         <div className="facial-top-bar">
-          <button className="btn-close-modal" onClick={onCancel}>
-            ✕ Cancelar
+          <button
+            className="btn-close-modal"
+            onClick={onCancel}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          >
+            <X size={14} />
+            <span>Cancelar</span>
           </button>
-          <span className="facial-badge-secure">🔒 Criptografia Biométrica</span>
+          <span className="facial-badge-secure" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <ShieldCheck size={13} />
+            <span>Criptografia Biométrica</span>
+          </span>
         </div>
 
         <div className="facial-camera-viewport">
@@ -45,8 +54,8 @@ export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
                 <span className="status-text">Centralize seu rosto na moldura...</span>
               </div>
             ) : (
-              <div className="status-indicator ready">
-                <span className="check-icon">✓</span>
+              <div className="status-indicator ready" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <Check size={16} strokeWidth={3} />
                 <span className="status-text">Rosto verificado com sucesso!</span>
               </div>
             )}
@@ -61,8 +70,10 @@ export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
             className={`btn-confirm-biometria ${scanStep === 'detected' ? 'active' : ''}`}
             disabled={loading}
             onClick={onConfirm}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           >
-            {loading ? 'Validando no Servidor...' : 'Confirmar Identidade Facial'}
+            <Camera size={16} />
+            <span>{loading ? 'Validando no Servidor...' : 'Confirmar Identidade Facial'}</span>
           </button>
         </div>
       </div>

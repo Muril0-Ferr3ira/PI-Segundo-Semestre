@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CheckCircle2, AlertTriangle, MapPin, FileText, Calendar, ShieldCheck, Check, ArrowRight } from 'lucide-react';
 import { pontoService, justificativaService } from '../services/api';
 import FacialScannerModal from '../components/FacialScannerModal';
 import JustificativaModal from '../components/JustificativaModal';
@@ -100,8 +101,10 @@ export default function HomePontoView({ user, onNavigate }) {
     <div className="home-ponto-layout">
       {/* Mensagem Temporária de Sucesso */}
       {feedbackSuccess && (
-        <div className="alert-success-banner" onClick={() => setFeedbackSuccess(null)}>
-          ✓ {feedbackSuccess} <span style={{ fontSize: '11px', opacity: 0.8 }}>(clique para fechar)</span>
+        <div className="alert-success-banner" onClick={() => setFeedbackSuccess(null)} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <CheckCircle2 size={16} />
+          <span>{feedbackSuccess}</span>
+          <span style={{ fontSize: '11px', opacity: 0.8, marginLeft: 'auto' }}>(clique para fechar)</span>
         </div>
       )}
 
@@ -121,7 +124,7 @@ export default function HomePontoView({ user, onNavigate }) {
           {/* Card de Localização & Geofencing */}
           <div className={`location-status-card ${isInRange ? 'in-range' : 'out-range'}`}>
             <div className="location-icon">
-              {isInRange ? '📍' : '⚠️'}
+              {isInRange ? <MapPin size={22} color="#059669" /> : <AlertTriangle size={22} color="#dc2626" />}
             </div>
             <div className="location-info">
               <strong>{isInRange ? 'Local de Trabalho Validado' : 'Atenção: Fora do Perímetro'}</strong>
@@ -145,14 +148,16 @@ export default function HomePontoView({ user, onNavigate }) {
                 className={`gps-btn ${isInRange ? 'active' : ''}`}
                 onClick={() => setIsInRange(true)}
               >
-                📍 Na Empresa (120m)
+                <MapPin size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
+                <span>Na Empresa (120m)</span>
               </button>
               <button
                 type="button"
                 className={`gps-btn alert ${!isInRange ? 'active' : ''}`}
                 onClick={() => setIsInRange(false)}
               >
-                ⚠️ Fora da Empresa (1.8km)
+                <AlertTriangle size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
+                <span>Fora da Empresa (1.8km)</span>
               </button>
             </div>
           </div>
@@ -166,7 +171,8 @@ export default function HomePontoView({ user, onNavigate }) {
                 className="btn-open-justificativa"
                 onClick={() => setShowJustificativa(true)}
               >
-                📝 Justificar Ponto Fora da Localização
+                <FileText size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />
+                <span>Justificar Ponto Fora da Localização</span>
               </button>
             </div>
           )}
@@ -223,7 +229,7 @@ export default function HomePontoView({ user, onNavigate }) {
             <div className="journey-steps-list">
               {/* Step 1: Entrada */}
               <div className={`step-item ${timeline?.entrada ? 'done' : 'current'}`}>
-                <div className="step-bullet">{timeline?.entrada ? '✓' : '1'}</div>
+                <div className="step-bullet">{timeline?.entrada ? <Check size={13} strokeWidth={3} /> : '1'}</div>
                 <div className="step-content">
                   <strong>1ª Batida — Entrada</strong>
                   <span className="step-time-val">
@@ -241,7 +247,7 @@ export default function HomePontoView({ user, onNavigate }) {
 
               {/* Step 2: Início Intervalo */}
               <div className={`step-item ${timeline?.inicio_intervalo ? 'done' : (!timeline?.entrada ? 'disabled' : 'current')}`}>
-                <div className="step-bullet">{timeline?.inicio_intervalo ? '✓' : '2'}</div>
+                <div className="step-bullet">{timeline?.inicio_intervalo ? <Check size={13} strokeWidth={3} /> : '2'}</div>
                 <div className="step-content">
                   <strong>2ª Batida — Saída Almoço</strong>
                   <span className="step-time-val">
@@ -259,7 +265,7 @@ export default function HomePontoView({ user, onNavigate }) {
 
               {/* Step 3: Fim Intervalo */}
               <div className={`step-item ${timeline?.fim_intervalo ? 'done' : (!timeline?.inicio_intervalo ? 'disabled' : 'current')}`}>
-                <div className="step-bullet">{timeline?.fim_intervalo ? '✓' : '3'}</div>
+                <div className="step-bullet">{timeline?.fim_intervalo ? <Check size={13} strokeWidth={3} /> : '3'}</div>
                 <div className="step-content">
                   <strong>3ª Batida — Retorno Almoço</strong>
                   <span className="step-time-val">
@@ -277,7 +283,7 @@ export default function HomePontoView({ user, onNavigate }) {
 
               {/* Step 4: Saída */}
               <div className={`step-item ${timeline?.saida ? 'done' : (!timeline?.fim_intervalo ? 'disabled' : 'current')}`}>
-                <div className="step-bullet">{timeline?.saida ? '✓' : '4'}</div>
+                <div className="step-bullet">{timeline?.saida ? <Check size={13} strokeWidth={3} /> : '4'}</div>
                 <div className="step-content">
                   <strong>4ª Batida — Fim de Expediente</strong>
                   <span className="step-time-val">
@@ -315,20 +321,27 @@ export default function HomePontoView({ user, onNavigate }) {
                 className="btn-quick-action"
                 onClick={() => onNavigate('historico')}
               >
-                <span>📅 Ver Espelho de Ponto</span>
-                <span className="arrow">→</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Calendar size={14} />
+                  <span>Ver Espelho de Ponto</span>
+                </span>
+                <ArrowRight size={14} className="arrow" />
               </button>
               <button
                 type="button"
                 className="btn-quick-action"
                 onClick={() => onNavigate('justificativas')}
               >
-                <span>📝 Minhas Justificativas</span>
-                <span className="arrow">→</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <FileText size={14} />
+                  <span>Minhas Justificativas</span>
+                </span>
+                <ArrowRight size={14} className="arrow" />
               </button>
             </div>
-            <div className="compliance-note">
-              <span>🔒 Sistema homologado conforme os requisitos da Portaria MTE 671/2021. Registros invioláveis com assinatura criptográfica.</span>
+            <div className="compliance-note" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+              <ShieldCheck size={15} style={{ flexShrink: 0, marginTop: 2, color: '#0e656d' }} />
+              <span>Sistema homologado conforme os requisitos da Portaria MTE 671/2021. Registros invioláveis com assinatura criptográfica.</span>
             </div>
           </div>
         </section>

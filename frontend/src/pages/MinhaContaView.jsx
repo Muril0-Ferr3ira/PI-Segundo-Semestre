@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowLeft, Building2, LogOut, FileText, ShieldCheck, Camera, MapPin, Scale } from 'lucide-react';
 
 export default function MinhaContaView({ user, onLogout, onNavigate }) {
   const func = user?.funcionario;
@@ -9,8 +10,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
     <div className="minha-conta-layout">
       {/* Top Header interno da página */}
       <header className="view-sub-header">
-        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
-          ← Voltar para Início
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <ArrowLeft size={14} />
+          <span>Voltar para Início</span>
         </button>
         <div className="sub-header-titles">
           <span className="section-category-tag">CADASTRO CORPORATIVO</span>
@@ -29,8 +31,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           <span className="profile-role-sub">{func?.cargo || 'Colaborador ACME'}</span>
           <span className="profile-email-badge">{user?.email}</span>
 
-          <div className="profile-company-tag">
-            <span>🏢 {empresa?.nome || 'ACME Corporation'}</span>
+          <div className="profile-company-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <Building2 size={13} />
+            <span>{empresa?.nome || 'ACME Corporation'}</span>
           </div>
 
           <div className="profile-status-box">
@@ -39,8 +42,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           </div>
 
           <div className="profile-logout-wrap">
-            <button type="button" className="btn-logout-full" onClick={onLogout}>
-              Encerrar Sessão
+            <button type="button" className="btn-logout-full" onClick={onLogout} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <LogOut size={15} />
+              <span>Encerrar Sessão</span>
             </button>
           </div>
         </section>
@@ -50,7 +54,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           {/* Card: Vínculo Empregatício */}
           <div className="info-group-card">
             <div className="group-card-header">
-              <span className="group-card-icon">📋</span>
+              <span className="group-card-icon">
+                <FileText size={18} color="#0e656d" />
+              </span>
               <h4>Vínculo Empregatício & Jornada</h4>
             </div>
 
@@ -83,13 +89,17 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           {/* Card: Segurança & Validação Biometria */}
           <div className="info-group-card">
             <div className="group-card-header">
-              <span className="group-card-icon">🛡️</span>
+              <span className="group-card-icon">
+                <ShieldCheck size={18} color="#0e656d" />
+              </span>
               <h4>Segurança, Privacidade & Conformidade MTE</h4>
             </div>
 
             <div className="security-items-grid">
               <div className="security-item-box">
-                <span className="security-icon">📸</span>
+                <span className="security-icon">
+                  <Camera size={18} color="#0284c7" />
+                </span>
                 <div>
                   <strong>Biometria Facial Homologada</strong>
                   <p>Vetor facial criptografado com verificação antifraude e prova de vida ativa.</p>
@@ -97,7 +107,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
               </div>
 
               <div className="security-item-box">
-                <span className="security-icon">📍</span>
+                <span className="security-icon">
+                  <MapPin size={18} color="#059669" />
+                </span>
                 <div>
                   <strong>Geofencing de Ponto Ativo</strong>
                   <p>Raio de tolerância: {empresa?.raio_permitido || 150}m da Matriz com cálculo esférico Haversine.</p>
@@ -105,7 +117,9 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
               </div>
 
               <div className="security-item-box">
-                <span className="security-icon">⚖️</span>
+                <span className="security-icon">
+                  <Scale size={18} color="#d97706" />
+                </span>
                 <div>
                   <strong>Portaria MTE 671/2021</strong>
                   <p>Registro eletrônico REP-P com arquivos fiscais e comprovante digital com hash SHA-256.</p>

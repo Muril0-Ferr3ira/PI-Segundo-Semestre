@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { User, Building2, AlertTriangle, LogIn } from 'lucide-react';
 import { authService } from '../services/api';
 
 export default function LoginView({ onLoginSuccess }) {
@@ -71,20 +72,23 @@ export default function LoginView({ onLoginSuccess }) {
           className={`login-tab-btn ${activeTab === 'funcionario' ? 'active' : ''}`}
           onClick={() => handleTabChange('funcionario')}
         >
-          👤 Funcionário
+          <User size={15} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />
+          <span>Funcionário</span>
         </button>
         <button
           type="button"
           className={`login-tab-btn ${activeTab === 'gestor' ? 'active' : ''}`}
           onClick={() => handleTabChange('gestor')}
         >
-          🏢 Gestor / RH
+          <Building2 size={15} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />
+          <span>Gestor / RH</span>
         </button>
       </div>
 
       {error && (
-        <div className="alert-error-box" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '10px 14px', borderRadius: 6, fontSize: 13, marginBottom: 16 }}>
-          ⚠️ {error}
+        <div className="alert-error-box" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', padding: '10px 14px', borderRadius: 6, fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+          <span>{error}</span>
         </div>
       )}
 
@@ -133,6 +137,7 @@ export default function LoginView({ onLoginSuccess }) {
           disabled={loading}
           style={{ marginTop: 8 }}
         >
+          <LogIn size={17} style={{ marginRight: 6 }} />
           <span>{loading ? 'Autenticando...' : 'Entrar no Sistema'}</span>
         </button>
       </form>
@@ -155,10 +160,14 @@ export default function LoginView({ onLoginSuccess }) {
               background: activeTab === 'funcionario' ? '#ecfeff' : '#ffffff',
               color: activeTab === 'funcionario' ? '#0e656d' : '#475569',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
             }}
             onClick={() => handleTabChange('funcionario')}
           >
-            Marina (Func)
+            <User size={12} />
+            <span>Marina (Func)</span>
           </button>
           <button
             type="button"
@@ -172,10 +181,14 @@ export default function LoginView({ onLoginSuccess }) {
               background: activeTab === 'gestor' ? '#ecfeff' : '#ffffff',
               color: activeTab === 'gestor' ? '#0e656d' : '#475569',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
             }}
             onClick={() => handleTabChange('gestor')}
           >
-            Carlos (Gestor RH)
+            <Building2 size={12} />
+            <span>Carlos (Gestor RH)</span>
           </button>
         </div>
       </div>

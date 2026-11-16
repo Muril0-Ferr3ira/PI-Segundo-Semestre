@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Plus, FileText, Check, X, Hourglass, Paperclip } from 'lucide-react';
 import { justificativaService } from '../services/api';
 import JustificativaModal from '../components/JustificativaModal';
 
@@ -41,8 +42,9 @@ export default function JustificativasView({ onNavigate }) {
     <div className="justificativas-layout">
       {/* Top Header interno da página */}
       <header className="view-sub-header">
-        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
-          ← Voltar para Início
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <ArrowLeft size={14} />
+          <span>Voltar para Início</span>
         </button>
         <div className="sub-header-titles-row">
           <div>
@@ -53,8 +55,10 @@ export default function JustificativasView({ onNavigate }) {
             type="button"
             className="btn-create-justificativa"
             onClick={() => setShowModal(true)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <span>+ Nova Justificativa</span>
+            <Plus size={15} />
+            <span>Nova Justificativa</span>
           </button>
         </div>
       </header>
@@ -93,10 +97,11 @@ export default function JustificativasView({ onNavigate }) {
             <button
               type="button"
               className="btn-primary"
-              style={{ marginTop: 12 }}
+              style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }}
               onClick={() => setShowModal(true)}
             >
-              Criar Primeira Justificativa
+              <Plus size={14} />
+              <span>Criar Primeira Justificativa</span>
             </button>
           </div>
         ) : (
@@ -104,22 +109,25 @@ export default function JustificativasView({ onNavigate }) {
             {justificativas.map((j) => (
               <div key={j.id} className="justificativa-card-item">
                 <div className="justificativa-card-header">
-                  <div className="justificativa-type-wrap">
-                    <span className="justificativa-type-icon">📝</span>
+                  <div className="justificativa-type-wrap" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span className="justificativa-type-icon">
+                      <FileText size={16} color="#0e656d" />
+                    </span>
                     <strong className="justificativa-type-title">{j.tipo}</strong>
                   </div>
-                  <span className={`status-tag ${j.status}`}>
-                    {j.status === 'aprovada' && '✓ Aprovada'}
-                    {j.status === 'rejeitada' && '✕ Rejeitada'}
-                    {j.status === 'pendente' && '⏳ Em Análise'}
+                  <span className={`status-tag ${j.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    {j.status === 'aprovada' && <><Check size={11} strokeWidth={3} /> Aprovada</>}
+                    {j.status === 'rejeitada' && <><X size={11} /> Rejeitada</>}
+                    {j.status === 'pendente' && <><Hourglass size={11} /> Em Análise</>}
                   </span>
                 </div>
 
                 <p className="justificativa-desc-text">"{j.descricao}"</p>
 
                 {j.anexo && (
-                  <div className="justificativa-anexo-box">
-                    <span>📎 Comprovante Anexo: {j.anexo}</span>
+                  <div className="justificativa-anexo-box" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Paperclip size={12} />
+                    <span>Comprovante Anexo: {j.anexo}</span>
                   </div>
                 )}
 
