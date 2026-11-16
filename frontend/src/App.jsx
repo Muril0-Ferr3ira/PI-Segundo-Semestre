@@ -8,6 +8,15 @@ import JustificativasView from './pages/JustificativasView';
 import GestorDashboardView from './pages/GestorDashboardView';
 import MinhaContaView from './pages/MinhaContaView';
 
+const DEMO_USER = {
+  id: 1,
+  nome: 'Marina Silva',
+  email: 'marina@acme.com.br',
+  role: 'funcionario',
+  empresa: { nome: 'ACME Matriz', local_trabalho: 'Sede Central', raio_permitido: 150 },
+  funcionario: { cargo: 'Analista de Produto Pleno', carga_horaria_diaria: 480 },
+};
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [currentScreen, setCurrentScreen] = useState('home');
@@ -16,41 +25,24 @@ export default function App() {
     const savedUser = authService.getCurrentUser();
     if (savedUser) {
       setUser(savedUser);
-      if (savedUser.role === 'gestor') {
-        setCurrentScreen('gestor');
-      } else {
-        setCurrentScreen('home');
-      }
-    } else {
-      // Login inicial automático como Marina para demonstração fluida
-      authService.login('marina@acme.com.br', '123456')
-        .then((data) => {
-          setUser(data.user);
-          setCurrentScreen('home');
-        })
-        .catch(() => {
-          // Fallback para usuário de demonstração se a API ainda não estiver conectada
-          const mockUser = {
-            id: 1,
-            nome: 'Marina Silva',
-            email: 'marina@acme.com.br',
-            role: 'funcionario',
-            empresa: { nome: 'ACME Matriz', local_trabalho: 'Sede Central', raio_permitido: 150 },
-            funcionario: { cargo: 'Analista de Produto Pleno', carga_horaria_diaria: 480 },
-          };
-          setUser(mockUser);
-          setCurrentScreen('home');
-        });
+      setCurrentScreen(savedUser.role === 'gestor' ? 'gestor' : 'home');
+      return;
     }
+
+    authService.login('marina@acme.com.br', '123456')
+      .then((data) => {
+        setUser(data.user);
+        setCurrentScreen('home');
+      })
+      .catch(() => {
+        setUser(DEMO_USER);
+        setCurrentScreen('home');
+      });
   }, []);
 
   const handleLoginSuccess = (loggedUser) => {
     setUser(loggedUser);
-    if (loggedUser.role === 'gestor') {
-      setCurrentScreen('gestor');
-    } else {
-      setCurrentScreen('home');
-    }
+    setCurrentScreen(loggedUser.role === 'gestor' ? 'gestor' : 'home');
   };
 
   const handleLogout = async () => {
@@ -67,6 +59,24 @@ export default function App() {
     );
   }
 
+  const renderActiveScreen = () => {
+    switch (currentScreen) {
+      case 'gestor':
+        return <GestorDashboardView user={user} onLogout={handleLogout} />;
+      case 'historico':
+        return <HistoricoView onNavigate={setCurrentScreen} />;
+      case 'justificativas':
+        return <JustificativasView onNavigate={setCurrentScreen} />;
+      case 'conta':
+        return <MinhaContaView user={user} onLogout={handleLogout} onNavigate={setCurrentScreen} />;
+      case 'home':
+      default:
+        return user.role === 'gestor'
+          ? <GestorDashboardView user={user} onLogout={handleLogout} />
+          : <HomePontoView user={user} onNavigate={setCurrentScreen} />;
+    }
+  };
+
   return (
     <ResponsiveAppLayout
       user={user}
@@ -74,17 +84,7 @@ export default function App() {
       onNavigate={setCurrentScreen}
       onLogout={handleLogout}
     >
-      {currentScreen === 'gestor' || user?.role === 'gestor' ? (
-        <GestorDashboardView user={user} onLogout={handleLogout} />
-      ) : currentScreen === 'historico' ? (
-        <HistoricoView onNavigate={setCurrentScreen} />
-      ) : currentScreen === 'justificativas' ? (
-        <JustificativasView onNavigate={setCurrentScreen} />
-      ) : currentScreen === 'conta' ? (
-        <MinhaContaView user={user} onLogout={handleLogout} onNavigate={setCurrentScreen} />
-      ) : (
-        <HomePontoView user={user} onNavigate={setCurrentScreen} />
-      )}
+      {renderActiveScreen()}
     </ResponsiveAppLayout>
   );
 }

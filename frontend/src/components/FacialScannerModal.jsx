@@ -31,10 +31,8 @@ export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
         </div>
 
         <div className="facial-camera-viewport">
-          {/* Fundo simulado de câmera / silhueta */}
           <div className="camera-background">
             <div className="face-silhouette-target">
-              {/* Moldura Oval com Cantoneiras */}
               <div className="target-corners">
                 <span className="corner top-left"></span>
                 <span className="corner top-right"></span>
@@ -42,7 +40,6 @@ export default function FacialScannerModal({ onConfirm, onCancel, loading }) {
                 <span className="corner bottom-right"></span>
               </div>
               <div className="target-oval"></div>
-              {/* Linha laser de escaneamento animada */}
               <div className="scanning-laser"></div>
             </div>
           </div>

@@ -40,7 +40,6 @@ export default function JustificativasView({ onNavigate }) {
 
   return (
     <div className="justificativas-layout">
-      {/* Top Header interno da página */}
       <header className="view-sub-header">
         <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <ArrowLeft size={14} />
@@ -63,7 +62,6 @@ export default function JustificativasView({ onNavigate }) {
         </div>
       </header>
 
-      {/* Contadores / Métricas Rápidas */}
       <div className="justificativas-stats-bar">
         <div className="stat-badge-summary">
           <span className="badge-dot total" />
@@ -85,7 +83,6 @@ export default function JustificativasView({ onNavigate }) {
         )}
       </div>
 
-      {/* Lista / Grid de Justificativas */}
       <section className="justificativas-list-container">
         {loading ? (
           <div className="loading-state-box">
