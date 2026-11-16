@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { authService } from './services/api';
-import IPhoneFrame from './components/IPhoneFrame';
+import ResponsiveAppLayout from './components/ResponsiveAppLayout';
 import LoginView from './pages/LoginView';
 import HomePontoView from './pages/HomePontoView';
 import HistoricoView from './pages/HistoricoView';
@@ -59,27 +59,32 @@ export default function App() {
     setCurrentScreen('login');
   };
 
+  if (!user || currentScreen === 'login') {
+    return (
+      <div className="auth-fullscreen-container">
+        <LoginView onLoginSuccess={handleLoginSuccess} />
+      </div>
+    );
+  }
+
   return (
-    <div className="app-container">
-      <main className="main-viewport">
-        <div className="phone-view-container">
-          <IPhoneFrame time="15:10">
-            {!user || currentScreen === 'login' ? (
-              <LoginView onLoginSuccess={handleLoginSuccess} />
-            ) : currentScreen === 'gestor' || user?.role === 'gestor' ? (
-              <GestorDashboardView user={user} onLogout={handleLogout} />
-            ) : currentScreen === 'historico' ? (
-              <HistoricoView onNavigate={setCurrentScreen} />
-            ) : currentScreen === 'justificativas' ? (
-              <JustificativasView onNavigate={setCurrentScreen} />
-            ) : currentScreen === 'conta' ? (
-              <MinhaContaView user={user} onLogout={handleLogout} onNavigate={setCurrentScreen} />
-            ) : (
-              <HomePontoView user={user} onNavigate={setCurrentScreen} />
-            )}
-          </IPhoneFrame>
-        </div>
-      </main>
-    </div>
+    <ResponsiveAppLayout
+      user={user}
+      currentScreen={currentScreen}
+      onNavigate={setCurrentScreen}
+      onLogout={handleLogout}
+    >
+      {currentScreen === 'gestor' || user?.role === 'gestor' ? (
+        <GestorDashboardView user={user} onLogout={handleLogout} />
+      ) : currentScreen === 'historico' ? (
+        <HistoricoView onNavigate={setCurrentScreen} />
+      ) : currentScreen === 'justificativas' ? (
+        <JustificativasView onNavigate={setCurrentScreen} />
+      ) : currentScreen === 'conta' ? (
+        <MinhaContaView user={user} onLogout={handleLogout} onNavigate={setCurrentScreen} />
+      ) : (
+        <HomePontoView user={user} onNavigate={setCurrentScreen} />
+      )}
+    </ResponsiveAppLayout>
   );
 }

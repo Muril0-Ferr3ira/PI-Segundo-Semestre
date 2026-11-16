@@ -3,91 +3,118 @@ import React from 'react';
 export default function MinhaContaView({ user, onLogout, onNavigate }) {
   const func = user?.funcionario;
   const empresa = user?.empresa || func?.empresa;
+  const initial = user?.nome ? user.nome.charAt(0).toUpperCase() : 'U';
 
   return (
     <div className="minha-conta-layout">
-      {/* Header */}
-      <header className="page-header">
-        <button className="btn-back" onClick={() => onNavigate('home')}>← Voltar</button>
-        <h2>Meu Perfil</h2>
+      {/* Top Header interno da página */}
+      <header className="view-sub-header">
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
+          ← Voltar para Início
+        </button>
+        <div className="sub-header-titles">
+          <span className="section-category-tag">CADASTRO CORPORATIVO</span>
+          <h2>Meu Perfil & Conformidade Legal</h2>
+        </div>
       </header>
 
-      {/* Avatar e Nome */}
-      <div className="profile-hero">
-        <div className="profile-avatar-large">
-          {user?.nome?.charAt(0) || 'U'}
-        </div>
-        <h3 className="profile-name">{user?.nome || 'Marina Silva'}</h3>
-        <span className="profile-cargo">{func?.cargo || 'Colaborador ACME'}</span>
-        <span className="profile-email">{user?.email}</span>
-      </div>
-
-      {/* Informações da Empresa */}
-      <div className="info-group-card">
-        <h4>Vínculo Empregatício</h4>
-        <div className="info-row">
-          <span className="info-label">Empresa</span>
-          <strong className="info-value">{empresa?.nome || 'ACME Corporation'}</strong>
-        </div>
-        <div className="info-row">
-          <span className="info-label">Local de Trabalho</span>
-          <strong className="info-value">{empresa?.local_trabalho || 'Sede Central'}</strong>
-        </div>
-        <div className="info-row">
-          <span className="info-label">Carga Horária</span>
-          <strong className="info-value">{func?.carga_horaria_diaria ? `${func.carga_horaria_diaria / 60}h diárias` : '8h diárias'}</strong>
-        </div>
-        <div className="info-row">
-          <span className="info-label">Data de Admissão</span>
-          <strong className="info-value">{func?.data_admissao || '15/01/2025'}</strong>
-        </div>
-      </div>
-
-      {/* Segurança e Biometria */}
-      <div className="info-group-card">
-        <h4>Segurança & Conformidade</h4>
-        <div className="security-item">
-          <span className="security-icon">🔒</span>
-          <div>
-            <strong>Biometria Facial Ativa</strong>
-            <p>Vetor facial criptografado cadastrado no sistema</p>
+      {/* Grid Responsivo de 2 Colunas no Desktop */}
+      <div className="perfil-responsive-grid">
+        {/* Coluna 1: Cartão de Perfil Principal */}
+        <section className="perfil-card-hero">
+          <div className="profile-avatar-large">
+            {initial}
           </div>
-        </div>
-        <div className="security-item">
-          <span className="security-icon">📍</span>
-          <div>
-            <strong>Geofencing de Ponto Ativo</strong>
-            <p>Raio de tolerância: {empresa?.raio_permitido || 150} metros</p>
+          <h3 className="profile-name-bold">{user?.nome || 'Marina Silva'}</h3>
+          <span className="profile-role-sub">{func?.cargo || 'Colaborador ACME'}</span>
+          <span className="profile-email-badge">{user?.email}</span>
+
+          <div className="profile-company-pill">
+            <span>🏢 {empresa?.nome || 'ACME Corporation'}</span>
           </div>
-        </div>
-      </div>
 
-      {/* Botão Logout */}
-      <div className="logout-container">
-        <button className="btn-logout-full" onClick={onLogout}>
-          Encerrar Sessão
-        </button>
-      </div>
+          <div className="profile-status-box">
+            <span className="status-indicator-dot"></span>
+            <span>Contrato Ativo · CLT</span>
+          </div>
 
-      {/* Barra de Navegação Inferior */}
-      <nav className="bottom-nav-bar">
-        <button className="nav-item" onClick={() => onNavigate('home')}>
-          <span className="icon">🏠</span>
-          <span className="label">Início</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('historico')}>
-          <span className="icon">📅</span>
-          <span className="label">Histórico</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('justificativas')}>
-          <span className="icon">📝</span>
-          <span className="label">Justificativas</span>
-        </button>
-        <button className="nav-item active" onClick={() => onNavigate('conta')}>
-          <span className="icon">👤</span>
-          <span className="label">Conta</span>
-        </button>
-      </nav>
+          <div className="profile-logout-wrap">
+            <button type="button" className="btn-logout-full" onClick={onLogout}>
+              Encerrar Sessão
+            </button>
+          </div>
+        </section>
+
+        {/* Coluna 2: Dados Contratuais e Segurança */}
+        <section className="perfil-details-column">
+          {/* Card: Vínculo Empregatício */}
+          <div className="info-group-card">
+            <div className="group-card-header">
+              <span className="group-card-icon">📋</span>
+              <h4>Vínculo Empregatício & Jornada</h4>
+            </div>
+
+            <div className="detail-rows-list">
+              <div className="detail-item-row">
+                <span className="detail-key">Empresa Empregadora</span>
+                <strong className="detail-val">{empresa?.nome || 'ACME Matriz'}</strong>
+              </div>
+              <div className="detail-item-row">
+                <span className="detail-key">Local de Trabalho / Sede</span>
+                <strong className="detail-val">{empresa?.local_trabalho || 'Sede Central'}</strong>
+              </div>
+              <div className="detail-item-row">
+                <span className="detail-key">Carga Horária Contratual</span>
+                <strong className="detail-val">
+                  {func?.carga_horaria_diaria ? `${func.carga_horaria_diaria / 60}h diárias (44h semanais)` : '8h diárias'}
+                </strong>
+              </div>
+              <div className="detail-item-row">
+                <span className="detail-key">Data de Admissão</span>
+                <strong className="detail-val">{func?.data_admissao || '15/01/2025'}</strong>
+              </div>
+              <div className="detail-item-row">
+                <span className="detail-key">Matrícula Funcional</span>
+                <strong className="detail-val">ACME-{user?.id ? String(user.id).padStart(4, '0') : '0842'}</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Card: Segurança & Validação Biometria */}
+          <div className="info-group-card">
+            <div className="group-card-header">
+              <span className="group-card-icon">🛡️</span>
+              <h4>Segurança, Privacidade & Conformidade MTE</h4>
+            </div>
+
+            <div className="security-items-grid">
+              <div className="security-item-box">
+                <span className="security-icon">📸</span>
+                <div>
+                  <strong>Biometria Facial Homologada</strong>
+                  <p>Vetor facial criptografado com verificação antifraude e prova de vida ativa.</p>
+                </div>
+              </div>
+
+              <div className="security-item-box">
+                <span className="security-icon">📍</span>
+                <div>
+                  <strong>Geofencing de Ponto Ativo</strong>
+                  <p>Raio de tolerância: {empresa?.raio_permitido || 150}m da Matriz com cálculo esférico Haversine.</p>
+                </div>
+              </div>
+
+              <div className="security-item-box">
+                <span className="security-icon">⚖️</span>
+                <div>
+                  <strong>Portaria MTE 671/2021</strong>
+                  <p>Registro eletrônico REP-P com arquivos fiscais e comprovante digital com hash SHA-256.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

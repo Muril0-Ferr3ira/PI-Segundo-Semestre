@@ -33,56 +33,109 @@ export default function JustificativasView({ onNavigate }) {
     }
   };
 
+  const aprovadasCount = justificativas.filter((j) => j.status === 'aprovada').length;
+  const pendentesCount = justificativas.filter((j) => j.status === 'pendente').length;
+  const rejeitadasCount = justificativas.filter((j) => j.status === 'rejeitada').length;
+
   return (
-    <div className="historico-layout">
-      {/* Header */}
-      <header className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button className="btn-back" onClick={() => onNavigate('home')}>← Voltar</button>
-        <h2>Justificativas</h2>
-        <button
-          className="btn-primary"
-          style={{ padding: '6px 12px', fontSize: '13px' }}
-          onClick={() => setShowModal(true)}
-        >
-          + Nova
+    <div className="justificativas-layout">
+      {/* Top Header interno da página */}
+      <header className="view-sub-header">
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
+          ← Voltar para Início
         </button>
+        <div className="sub-header-titles-row">
+          <div>
+            <span className="section-category-tag">SOLICITAÇÕES DE JORNADA</span>
+            <h2>Minhas Justificativas Externas & Ocorrências</h2>
+          </div>
+          <button
+            type="button"
+            className="btn-create-justificativa"
+            onClick={() => setShowModal(true)}
+          >
+            <span>+ Nova Justificativa</span>
+          </button>
+        </div>
       </header>
 
-      {/* Lista de Justificativas */}
-      <div className="timeline-section" style={{ padding: '16px' }}>
-        <h3>Minhas Solicitações</h3>
+      {/* Contadores / Métricas Rápidas */}
+      <div className="justificativas-stats-bar">
+        <div className="stat-pill-summary">
+          <span className="pill-dot total" />
+          <span className="pill-text">Total: <strong>{justificativas.length}</strong></span>
+        </div>
+        <div className="stat-pill-summary">
+          <span className="pill-dot success" />
+          <span className="pill-text">Aprovadas: <strong>{aprovadasCount}</strong></span>
+        </div>
+        <div className="stat-pill-summary">
+          <span className="pill-dot pending" />
+          <span className="pill-text">Em Análise: <strong>{pendentesCount}</strong></span>
+        </div>
+        {rejeitadasCount > 0 && (
+          <div className="stat-pill-summary">
+            <span className="pill-dot alert" />
+            <span className="pill-text">Rejeitadas: <strong>{rejeitadasCount}</strong></span>
+          </div>
+        )}
+      </div>
 
+      {/* Lista / Grid de Justificativas */}
+      <section className="justificativas-list-container">
         {loading ? (
-          <p className="loading-text">Carregando...</p>
+          <div className="loading-state-box">
+            <p>Carregando solicitações de justificativa...</p>
+          </div>
         ) : justificativas.length === 0 ? (
-          <div className="empty-box" style={{ textAlign: 'center', padding: '32px 16px', color: '#64748b' }}>
+          <div className="empty-state-box">
             <p>Nenhuma justificativa enviada até o momento.</p>
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ marginTop: 12 }}
+              onClick={() => setShowModal(true)}
+            >
+              Criar Primeira Justificativa
+            </button>
           </div>
         ) : (
-          <div className="ponto-records-list">
+          <div className="justificativas-grid">
             {justificativas.map((j) => (
-              <div key={j.id} className="ponto-record-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                  <strong style={{ fontSize: '14px', color: '#1e293b' }}>{j.tipo}</strong>
+              <div key={j.id} className="justificativa-card-item">
+                <div className="justificativa-card-header">
+                  <div className="justificativa-type-wrap">
+                    <span className="justificativa-type-icon">📝</span>
+                    <strong className="justificativa-type-title">{j.tipo}</strong>
+                  </div>
                   <span className={`status-pill ${j.status}`}>
                     {j.status === 'aprovada' && '✓ Aprovada'}
                     {j.status === 'rejeitada' && '✕ Rejeitada'}
                     {j.status === 'pendente' && '⏳ Em Análise'}
                   </span>
                 </div>
-                <p style={{ fontSize: '13px', color: '#475569', margin: 0 }}>"{j.descricao}"</p>
+
+                <p className="justificativa-desc-text">"{j.descricao}"</p>
+
                 {j.anexo && (
-                  <span style={{ fontSize: '11px', color: '#0284c7' }}>📎 {j.anexo}</span>
+                  <div className="justificativa-anexo-pill">
+                    <span>📎 Comprovante Anexo: {j.anexo}</span>
+                  </div>
                 )}
-                <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                  Enviado em: {new Date(j.data_envio).toLocaleDateString('pt-BR')} às {new Date(j.data_envio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                </span>
+
+                <div className="justificativa-footer-info">
+                  <span className="date-sent">
+                    Enviado em: {new Date(j.data_envio).toLocaleDateString('pt-BR')} às{' '}
+                    {new Date(j.data_envio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
+      {/* Modal de Nova Justificativa */}
       {showModal && (
         <JustificativaModal
           onClose={() => setShowModal(false)}
@@ -90,26 +143,6 @@ export default function JustificativasView({ onNavigate }) {
           loading={loading}
         />
       )}
-
-      {/* Barra de Navegação Inferior */}
-      <nav className="bottom-nav-bar">
-        <button className="nav-item" onClick={() => onNavigate('home')}>
-          <span className="icon">🏠</span>
-          <span className="label">Início</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('historico')}>
-          <span className="icon">📅</span>
-          <span className="label">Histórico</span>
-        </button>
-        <button className="nav-item active" onClick={() => onNavigate('justificativas')}>
-          <span className="icon">📝</span>
-          <span className="label">Justificativas</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('conta')}>
-          <span className="icon">👤</span>
-          <span className="label">Conta</span>
-        </button>
-      </nav>
     </div>
   );
 }

@@ -55,80 +55,170 @@ export default function HistoricoView({ onNavigate }) {
 
   return (
     <div className="historico-layout">
-      {/* Header */}
-      <header className="page-header">
-        <button className="btn-back" onClick={() => onNavigate('home')}>← Voltar</button>
-        <h2>Histórico & Espelho</h2>
+      {/* Top Header interno da página */}
+      <header className="view-sub-header">
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')}>
+          ← Voltar para Início
+        </button>
+        <div className="sub-header-titles">
+          <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
+          <h2>Espelho de Ponto & Banco de Horas</h2>
+          <span className="competencia-pill">Competência: Junho / 2026</span>
+        </div>
       </header>
 
-      {/* Card Banco de Horas */}
-      <div className="banco-horas-card">
-        <span className="card-tag">Banco de Horas Mensal</span>
-        <div className="banco-balance">
-          <span className={`balance-number ${banco.saldo_minutos >= 0 ? 'positive' : 'negative'}`}>
+      {/* Grid de Métricas do Banco de Horas (Responsivo: 4 colunas em PC, 2x2 em mobile) */}
+      <div className="banco-metric-grid">
+        <div className="banco-metric-box highlight">
+          <span className="metric-box-label">Saldo do Banco de Horas</span>
+          <div className={`metric-box-value ${banco.saldo_minutos >= 0 ? 'text-positive' : 'text-negative'}`}>
             {banco.saldo_formatado || '+00h 00min'}
-          </span>
-          <span className="balance-status">
-            {banco.saldo_minutos >= 0 ? 'Saldo Positivo' : 'Horas Devidas'}
+          </div>
+          <span className="metric-box-sub">
+            {banco.saldo_minutos >= 0 ? '✓ Saldo Positivo Acumulado' : '⚠️ Débito a Compensar'}
           </span>
         </div>
-        <div className="banco-details-grid">
-          <div className="banco-detail-col">
-            <span className="detail-label">Trabalhadas</span>
-            <strong>{Math.floor((banco.minutos_trabalhados || 0) / 60)}h {(banco.minutos_trabalhados || 0) % 60}m</strong>
+
+        <div className="banco-metric-box">
+          <span className="metric-box-label">Horas Trabalhadas</span>
+          <div className="metric-box-value">
+            {Math.floor((banco.minutos_trabalhados || 0) / 60)}h {(banco.minutos_trabalhados || 0) % 60}m
           </div>
-          <div className="banco-detail-col">
-            <span className="detail-label">Horas Extras</span>
-            <strong className="text-success">{Math.floor((banco.minutos_extras || 0) / 60)}h {(banco.minutos_extras || 0) % 60}m</strong>
+          <span className="metric-box-sub">Total computado no período</span>
+        </div>
+
+        <div className="banco-metric-box">
+          <span className="metric-box-label">Horas Extras</span>
+          <div className="metric-box-value text-positive">
+            +{Math.floor((banco.minutos_extras || 0) / 60)}h {(banco.minutos_extras || 0) % 60}m
           </div>
-          <div className="banco-detail-col">
-            <span className="detail-label">Em Débito</span>
-            <strong className="text-danger">{Math.floor((banco.minutos_devidos || 0) / 60)}h {(banco.minutos_devidos || 0) % 60}m</strong>
+          <span className="metric-box-sub">Crédito de horas a 50%</span>
+        </div>
+
+        <div className="banco-metric-box">
+          <span className="metric-box-label">Horas Devidas</span>
+          <div className="metric-box-value text-alert">
+            -{Math.floor((banco.minutos_devidos || 0) / 60)}h {(banco.minutos_devidos || 0) % 60}m
           </div>
+          <span className="metric-box-sub">Atrasos ou saídas antecipadas</span>
         </div>
       </div>
 
-      {/* Lista de Registros */}
-      <div className="timeline-section">
-        <h3>Registros de Batida</h3>
+      {/* Seção com a Lista / Tabela de Registros de Batida */}
+      <section className="historico-records-card">
+        <div className="records-card-header">
+          <div>
+            <h3>Registros do Mês</h3>
+            <p className="records-card-sub">Histórico completo de batidas validadas por geolocalização e biometria.</p>
+          </div>
+        </div>
 
         {loading ? (
-          <p className="loading-text">Carregando espelho de ponto...</p>
+          <div className="loading-state-box">
+            <p>Carregando espelho de ponto eletrônico...</p>
+          </div>
         ) : historico.length === 0 ? (
-          <p className="empty-text">Nenhum registro encontrado no período.</p>
+          <div className="empty-state-box">
+            <p>Nenhum registro encontrado no período selecionado.</p>
+          </div>
         ) : (
-          <div className="ponto-records-list">
-            {historico.map((item) => (
-              <div key={item.id} className="ponto-record-item">
-                <div className="record-left">
-                  <span className="record-tipo">{item.tipo.replace('_', ' ').toUpperCase()}</span>
-                  <span className="record-data">
-                    {new Date(item.data_hora).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às{' '}
-                    {new Date(item.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
+          <div className="ponto-records-container">
+            {/* Tabela Responsiva para Desktop */}
+            <div className="records-desktop-table-wrap">
+              <table className="records-table">
+                <thead>
+                  <tr>
+                    <th>Data & Hora</th>
+                    <th>Tipo de Registro</th>
+                    <th>Localização / Raio</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {historico.map((item) => (
+                    <tr key={item.id}>
+                      <td className="cell-datetime">
+                        <strong>
+                          {new Date(item.data_hora).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        </strong>
+                        <span className="cell-time">
+                          {new Date(item.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </td>
+                      <td className="cell-tipo">
+                        <span className="tipo-badge">{item.tipo?.replace('_', ' ')?.toUpperCase()}</span>
+                      </td>
+                      <td className="cell-location">
+                        {item.status === 'fora_do_raio' ? (
+                          <span className="text-alert">⚠️ Fora do Perímetro</span>
+                        ) : (
+                          <span className="text-positive">📍 ACME Matriz (Validado)</span>
+                        )}
+                      </td>
+                      <td className="cell-status">
+                        <span className={`status-pill ${item.status}`}>
+                          {item.status === 'valido' && '✓ Válido'}
+                          {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
+                          {item.status === 'ajustado' && '✏️ Ajustado'}
+                          {item.status === 'pendente' && '⏳ Em Análise'}
+                        </span>
+                      </td>
+                      <td className="cell-action" style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          className="btn-action-ajustar"
+                          onClick={() => {
+                            setSelectedPonto(item);
+                            setShowAjusteModal(true);
+                          }}
+                        >
+                          Solicitar Ajuste
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Visual em Cards para Mobile */}
+            <div className="records-mobile-cards-list">
+              {historico.map((item) => (
+                <div key={item.id} className="ponto-record-mobile-card">
+                  <div className="record-card-top">
+                    <span className="record-tipo">{item.tipo?.replace('_', ' ')?.toUpperCase()}</span>
+                    <span className={`status-pill ${item.status}`}>
+                      {item.status === 'valido' && '✓ Válido'}
+                      {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
+                      {item.status === 'ajustado' && '✏️ Ajustado'}
+                      {item.status === 'pendente' && '⏳ Pendente'}
+                    </span>
+                  </div>
+                  <div className="record-card-mid">
+                    <span className="record-data-hora">
+                      📅 {new Date(item.data_hora).toLocaleDateString('pt-BR')} às{' '}
+                      {new Date(item.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <div className="record-card-bottom">
+                    <button
+                      type="button"
+                      className="btn-action-ajustar full"
+                      onClick={() => {
+                        setSelectedPonto(item);
+                        setShowAjusteModal(true);
+                      }}
+                    >
+                      Solicitar Ajuste deste Ponto
+                    </button>
+                  </div>
                 </div>
-                <div className="record-right">
-                  <span className={`status-pill ${item.status}`}>
-                    {item.status === 'valido' && '✓ Válido'}
-                    {item.status === 'fora_do_raio' && '⚠️ Fora do Raio'}
-                    {item.status === 'ajustado' && '✏️ Ajustado'}
-                    {item.status === 'pendente' && '⏳ Pendente'}
-                  </span>
-                  <button
-                    className="btn-link-ajuste"
-                    onClick={() => {
-                      setSelectedPonto(item);
-                      setShowAjusteModal(true);
-                    }}
-                  >
-                    Ajustar
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Modal de Solicitação de Ajuste */}
       {showAjusteModal && (
@@ -136,16 +226,21 @@ export default function HistoricoView({ onNavigate }) {
           <div className="modal-dialog">
             <div className="modal-header">
               <h3>Solicitar Ajuste de Ponto</h3>
-              <button className="btn-close" onClick={() => setShowAjusteModal(false)}>✕</button>
+              <button type="button" className="btn-close" onClick={() => setShowAjusteModal(false)}>✕</button>
             </div>
-            <form onSubmit={handleSolicitarAjuste} className="ajuste-form">
-              <p className="form-info-text">
-                Registro selecionado: <strong>{selectedPonto?.tipo}</strong> ({new Date(selectedPonto?.data_hora).toLocaleString()})
-              </p>
+            <form onSubmit={handleSolicitarAjuste} className="modal-body-form">
+              <div className="registro-alvo-box">
+                <span className="label-alvo">Registro Selecionado:</span>
+                <strong>
+                  {selectedPonto?.tipo?.replace('_', ' ')?.toUpperCase()} em{' '}
+                  {new Date(selectedPonto?.data_hora).toLocaleDateString('pt-BR')} às{' '}
+                  {new Date(selectedPonto?.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </strong>
+              </div>
               <div className="form-group">
-                <label>Novo Horário Correto</label>
+                <label>Horário Correto Desejado</label>
                 <input
-                  type="datetime-local"
+                  type="time"
                   value={novoHorario}
                   onChange={(e) => setNovoHorario(e.target.value)}
                   className="form-input"
@@ -153,7 +248,7 @@ export default function HistoricoView({ onNavigate }) {
                 />
               </div>
               <div className="form-group">
-                <label>Motivo do Ajuste</label>
+                <label>Justificativa do Ajuste</label>
                 <textarea
                   rows={3}
                   value={motivoAjuste}
@@ -168,33 +263,13 @@ export default function HistoricoView({ onNavigate }) {
                   Cancelar
                 </button>
                 <button type="submit" className="btn-primary" disabled={loading}>
-                  {loading ? 'Enviando...' : 'Solicitar Ajuste'}
+                  {loading ? 'Enviando...' : 'Enviar Solicitação ao Gestor'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
-      {/* Barra de Navegação Inferior */}
-      <nav className="bottom-nav-bar">
-        <button className="nav-item" onClick={() => onNavigate('home')}>
-          <span className="icon">🏠</span>
-          <span className="label">Início</span>
-        </button>
-        <button className="nav-item active" onClick={() => onNavigate('historico')}>
-          <span className="icon">📅</span>
-          <span className="label">Histórico</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('justificativas')}>
-          <span className="icon">📝</span>
-          <span className="label">Justificativas</span>
-        </button>
-        <button className="nav-item" onClick={() => onNavigate('conta')}>
-          <span className="icon">👤</span>
-          <span className="label">Conta</span>
-        </button>
-      </nav>
     </div>
   );
 }
