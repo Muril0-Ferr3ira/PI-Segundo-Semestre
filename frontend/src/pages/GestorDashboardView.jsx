@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { FileText, Clock, Users, CheckCircle2, MapPin, Paperclip, X, Check, ArrowRight, LogOut } from 'lucide-react';
 import { gestorService } from '../services/api';
 
 export default function GestorDashboardView({ user, onLogout }) {
@@ -72,8 +73,14 @@ export default function GestorDashboardView({ user, onLogout }) {
               Departamento: {dashboard?.departamento || 'Recursos Humanos'} · ACME Matriz
             </span>
           </div>
-          <button type="button" className="sidebar-logout-btn" style={{ width: 'auto', padding: '6px 14px' }} onClick={onLogout}>
-            Sair
+          <button
+            type="button"
+            className="sidebar-logout-btn"
+            style={{ width: 'auto', padding: '6px 14px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            onClick={onLogout}
+          >
+            <LogOut size={13} />
+            <span>Sair</span>
           </button>
         </div>
       </header>
@@ -108,22 +115,28 @@ export default function GestorDashboardView({ user, onLogout }) {
           type="button"
           className={`gestor-tab-btn ${activeTab === 'justificativas' ? 'active' : ''}`}
           onClick={() => setActiveTab('justificativas')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
-          📝 Justificativas Pendentes ({justificativas.length})
+          <FileText size={14} />
+          <span>Justificativas Pendentes ({justificativas.length})</span>
         </button>
         <button
           type="button"
           className={`gestor-tab-btn ${activeTab === 'ajustes' ? 'active' : ''}`}
           onClick={() => setActiveTab('ajustes')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
-          ⏱️ Ajustes de Ponto ({ajustes.length})
+          <Clock size={14} />
+          <span>Ajustes de Ponto ({ajustes.length})</span>
         </button>
         <button
           type="button"
           className={`gestor-tab-btn ${activeTab === 'equipe' ? 'active' : ''}`}
           onClick={() => setActiveTab('equipe')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
-          👥 Colaboradores da Equipe ({funcionarios.length || 24})
+          <Users size={14} />
+          <span>Colaboradores da Equipe ({funcionarios.length || 24})</span>
         </button>
       </div>
 
@@ -139,8 +152,9 @@ export default function GestorDashboardView({ user, onLogout }) {
             {activeTab === 'justificativas' && (
               <div className="pending-cards-grid">
                 {justificativas.length === 0 ? (
-                  <div className="empty-state-box full-width">
-                    <p>🎉 Nenhuma justificativa externa pendente de análise no momento!</p>
+                  <div className="empty-state-box full-width" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    <CheckCircle2 size={18} color="#059669" />
+                    <p style={{ margin: 0 }}>Nenhuma justificativa externa pendente de análise no momento!</p>
                   </div>
                 ) : (
                   justificativas.map((j) => (
@@ -148,7 +162,10 @@ export default function GestorDashboardView({ user, onLogout }) {
                       <div className="review-card-top">
                         <div className="colaborador-info">
                           <strong>{j.funcionario?.user?.name || 'Marina Silva'}</strong>
-                          <span className="justificativa-type-tag">📍 {j.tipo}</span>
+                          <span className="justificativa-type-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <MapPin size={11} />
+                            <span>{j.tipo}</span>
+                          </span>
                         </div>
                         <span className="review-date-tag">
                           {new Date(j.data_envio).toLocaleDateString('pt-BR')}
@@ -156,8 +173,9 @@ export default function GestorDashboardView({ user, onLogout }) {
                       </div>
                       <p className="justificativa-quote">"{j.descricao}"</p>
                       {j.anexo && (
-                        <div className="anexo-box">
-                          📎 Comprovante: {j.anexo}
+                        <div className="anexo-box" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <Paperclip size={11} />
+                          <span>Comprovante: {j.anexo}</span>
                         </div>
                       )}
                       <div className="review-actions-bar">
@@ -166,16 +184,20 @@ export default function GestorDashboardView({ user, onLogout }) {
                           className="btn-reject"
                           disabled={actionLoading}
                           onClick={() => handleDecidirJustificativa(j.id, 'rejeitada')}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          ✕ Recusar
+                          <X size={12} />
+                          <span>Recusar</span>
                         </button>
                         <button
                           type="button"
                           className="btn-approve"
                           disabled={actionLoading}
                           onClick={() => handleDecidirJustificativa(j.id, 'aprovada')}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          ✓ Aprovar Registro
+                          <Check size={12} strokeWidth={3} />
+                          <span>Aprovar Registro</span>
                         </button>
                       </div>
                     </div>
@@ -188,8 +210,9 @@ export default function GestorDashboardView({ user, onLogout }) {
             {activeTab === 'ajustes' && (
               <div className="pending-cards-grid">
                 {ajustes.length === 0 ? (
-                  <div className="empty-state-box full-width">
-                    <p>✓ Não há solicitações de alteração de horário pendentes.</p>
+                  <div className="empty-state-box full-width" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    <CheckCircle2 size={18} color="#059669" />
+                    <p style={{ margin: 0 }}>Não há solicitações de alteração de horário pendentes.</p>
                   </div>
                 ) : (
                   ajustes.map((a) => (
@@ -207,7 +230,7 @@ export default function GestorDashboardView({ user, onLogout }) {
                         <span className="time-old">
                           Anterior: {new Date(a.horario_anterior).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        <span className="arrow-right">→</span>
+                        <ArrowRight size={13} className="arrow-right" />
                         <span className="time-new">
                           Solicitado: {new Date(a.novo_horario).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
@@ -219,16 +242,20 @@ export default function GestorDashboardView({ user, onLogout }) {
                           className="btn-reject"
                           disabled={actionLoading}
                           onClick={() => handleDecidirAjuste(a.id, 'rejeitada')}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          ✕ Recusar
+                          <X size={12} />
+                          <span>Recusar</span>
                         </button>
                         <button
                           type="button"
                           className="btn-approve"
                           disabled={actionLoading}
                           onClick={() => handleDecidirAjuste(a.id, 'aprovada')}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          ✓ Homologar Ajuste
+                          <Check size={12} strokeWidth={3} />
+                          <span>Homologar Ajuste</span>
                         </button>
                       </div>
                     </div>

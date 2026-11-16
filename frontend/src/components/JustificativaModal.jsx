@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X, Send, Paperclip } from 'lucide-react';
 
 export default function JustificativaModal({ pontoId, onClose, onSubmit, loading }) {
   const [tipo, setTipo] = useState('Visita externa');
@@ -29,7 +30,9 @@ export default function JustificativaModal({ pontoId, onClose, onSubmit, loading
       <div className="modal-dialog">
         <div className="modal-header">
           <h3>Justificar Ponto</h3>
-          <button className="btn-close" onClick={onClose}>✕</button>
+          <button className="btn-close" onClick={onClose} aria-label="Fechar">
+            <X size={16} />
+          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="justificativa-form">
@@ -68,7 +71,10 @@ export default function JustificativaModal({ pontoId, onClose, onSubmit, loading
                 id="comprovante"
                 onChange={(e) => setAnexoNome(e.target.files[0]?.name || '')}
               />
-              <span className="file-name">{anexoNome || 'Nenhum arquivo selecionado (PDF ou Foto)'}</span>
+              <span className="file-name" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Paperclip size={13} />
+                <span>{anexoNome || 'Nenhum arquivo selecionado (PDF ou Foto)'}</span>
+              </span>
             </div>
           </div>
 
@@ -80,8 +86,10 @@ export default function JustificativaModal({ pontoId, onClose, onSubmit, loading
               type="submit"
               className="btn-primary"
               disabled={loading || descricao.length < 5}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
-              {loading ? 'Enviando...' : 'Enviar para o Gestor'}
+              <Send size={14} />
+              <span>{loading ? 'Enviando...' : 'Enviar para o Gestor'}</span>
             </button>
           </div>
         </form>
