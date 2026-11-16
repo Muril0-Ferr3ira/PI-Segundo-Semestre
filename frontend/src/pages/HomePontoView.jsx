@@ -111,7 +111,7 @@ export default function HomePontoView({ user, onNavigate }) {
         <section className="home-col-card home-col-punch">
           {/* Card do Relógio Principal */}
           <div className="clock-banner">
-            <span className="live-clock-pill">
+            <span className="live-clock-badge">
               HORÁRIO DE BRASÍLIA · OLÁ, {user?.nome ? user.nome.split(' ')[0].toUpperCase() : 'COLABORADOR'}
             </span>
             <div className="live-clock-time">{currentTime || '--:--:--'}</div>
@@ -215,7 +215,7 @@ export default function HomePontoView({ user, onNavigate }) {
                 <span className="journey-date-tag">HOJE · JORNADA PREVISTA 8H</span>
                 <h3 className="journey-title">Progresso Diário</h3>
               </div>
-              <span className={`status-badge-pill ${jornada?.completa ? 'completed' : 'ongoing'}`}>
+              <span className={`status-badge-tag ${jornada?.completa ? 'completed' : 'ongoing'}`}>
                 {jornada?.completa ? '● Jornada Completa' : '● Em Andamento'}
               </span>
             </div>

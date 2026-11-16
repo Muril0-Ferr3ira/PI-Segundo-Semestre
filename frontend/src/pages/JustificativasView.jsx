@@ -61,22 +61,22 @@ export default function JustificativasView({ onNavigate }) {
 
       {/* Contadores / Métricas Rápidas */}
       <div className="justificativas-stats-bar">
-        <div className="stat-pill-summary">
-          <span className="pill-dot total" />
-          <span className="pill-text">Total: <strong>{justificativas.length}</strong></span>
+        <div className="stat-badge-summary">
+          <span className="badge-dot total" />
+          <span className="badge-text">Total: <strong>{justificativas.length}</strong></span>
         </div>
-        <div className="stat-pill-summary">
-          <span className="pill-dot success" />
-          <span className="pill-text">Aprovadas: <strong>{aprovadasCount}</strong></span>
+        <div className="stat-badge-summary">
+          <span className="badge-dot success" />
+          <span className="badge-text">Aprovadas: <strong>{aprovadasCount}</strong></span>
         </div>
-        <div className="stat-pill-summary">
-          <span className="pill-dot pending" />
-          <span className="pill-text">Em Análise: <strong>{pendentesCount}</strong></span>
+        <div className="stat-badge-summary">
+          <span className="badge-dot pending" />
+          <span className="badge-text">Em Análise: <strong>{pendentesCount}</strong></span>
         </div>
         {rejeitadasCount > 0 && (
-          <div className="stat-pill-summary">
-            <span className="pill-dot alert" />
-            <span className="pill-text">Rejeitadas: <strong>{rejeitadasCount}</strong></span>
+          <div className="stat-badge-summary">
+            <span className="badge-dot alert" />
+            <span className="badge-text">Rejeitadas: <strong>{rejeitadasCount}</strong></span>
           </div>
         )}
       </div>
@@ -108,7 +108,7 @@ export default function JustificativasView({ onNavigate }) {
                     <span className="justificativa-type-icon">📝</span>
                     <strong className="justificativa-type-title">{j.tipo}</strong>
                   </div>
-                  <span className={`status-pill ${j.status}`}>
+                  <span className={`status-tag ${j.status}`}>
                     {j.status === 'aprovada' && '✓ Aprovada'}
                     {j.status === 'rejeitada' && '✕ Rejeitada'}
                     {j.status === 'pendente' && '⏳ Em Análise'}
@@ -118,7 +118,7 @@ export default function JustificativasView({ onNavigate }) {
                 <p className="justificativa-desc-text">"{j.descricao}"</p>
 
                 {j.anexo && (
-                  <div className="justificativa-anexo-pill">
+                  <div className="justificativa-anexo-box">
                     <span>📎 Comprovante Anexo: {j.anexo}</span>
                   </div>
                 )}

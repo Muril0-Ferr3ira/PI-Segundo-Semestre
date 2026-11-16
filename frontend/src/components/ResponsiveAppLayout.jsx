@@ -19,10 +19,10 @@ export default function ResponsiveAppLayout({
         { id: 'conta', label: 'Minha Conta', icon: '👤' },
       ]
     : [
-        { id: 'home', label: 'Início (Bater Ponto)', icon: '🏠' },
-        { id: 'historico', label: 'Histórico & Espelho', icon: '📅' },
+        { id: 'home', label: 'Início', icon: '🏠' },
+        { id: 'historico', label: 'Histórico', icon: '📅' },
         { id: 'justificativas', label: 'Justificativas', icon: '📝' },
-        { id: 'conta', label: 'Minha Conta', icon: '👤' },
+        { id: 'conta', label: 'Conta', icon: '👤' },
       ];
 
   const getScreenTitle = () => {
@@ -30,13 +30,13 @@ export default function ResponsiveAppLayout({
       case 'home':
         return 'Registro de Ponto Eletrônico';
       case 'historico':
-        return 'Histórico de Batidas & Banco de Horas';
+        return 'Histórico & Banco de Horas';
       case 'justificativas':
-        return 'Solicitações & Justificativas Externas';
+        return 'Solicitações & Justificativas';
       case 'conta':
-        return 'Perfil & Conformidade Trabalhista';
+        return 'Perfil & Vínculo Empregatício';
       case 'gestor':
-        return 'Painel de Gestão & Homologação de Equipe';
+        return 'Painel de Homologação de Equipe';
       default:
         return 'Pontoazul';
     }
@@ -44,7 +44,7 @@ export default function ResponsiveAppLayout({
 
   return (
     <div className="responsive-app-shell">
-      {/* SIDEBAR PARA DESKTOP / TABLET (>= 768px) */}
+      {/* SIDEBAR PARA DESKTOP / TABLET (>= 860px) */}
       <aside className="app-desktop-sidebar">
         {/* Identidade Visual Pontoazul */}
         <div className="sidebar-brand-box">
@@ -59,7 +59,7 @@ export default function ResponsiveAppLayout({
               Ponto<span className="teal">azul</span>
             </div>
           </div>
-          <span className="brand-compliance-pill">PORTARIA 671 MTE</span>
+          <span className="brand-compliance-tag">PORTARIA 671 MTE</span>
         </div>
 
         {/* Card do Usuário Logado */}
@@ -74,7 +74,7 @@ export default function ResponsiveAppLayout({
 
         {/* Menu de Navegação Interno do Site */}
         <nav className="sidebar-nav-menu" aria-label="Navegação Principal">
-          <div className="sidebar-menu-heading">MENU DO SISTEMA</div>
+          <div className="sidebar-menu-heading">MENU PRINCIPAL</div>
           {navItems.map((item) => {
             const isActive = currentScreen === item.id;
             return (
@@ -86,7 +86,6 @@ export default function ResponsiveAppLayout({
               >
                 <span className="nav-item-icon">{item.icon}</span>
                 <span className="nav-item-label">{item.label}</span>
-                {isActive && <span className="nav-active-pip" />}
               </button>
             );
           })}
@@ -99,7 +98,7 @@ export default function ResponsiveAppLayout({
             <span className="status-text">Biometria & GPS Ativos</span>
           </div>
           <button type="button" className="sidebar-logout-btn" onClick={onLogout}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -113,17 +112,15 @@ export default function ResponsiveAppLayout({
       <div className="app-main-viewport">
         {/* CABEÇALHO SUPERIOR INTERNO (Dentro da página) */}
         <header className="app-internal-header">
-          <div className="header-mobile-brand">
-            <div className="brand-logo-wrap">
-              <div className="brand-icon-box small">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-              </div>
-              <div className="brand-name">
-                Ponto<span className="teal">azul</span>
-              </div>
+          <div className="header-brand-wrap">
+            <div className="brand-icon-box small">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div className="brand-name">
+              Ponto<span className="teal">azul</span>
             </div>
           </div>
 
@@ -133,13 +130,18 @@ export default function ResponsiveAppLayout({
           </div>
 
           <div className="header-right-actions">
-            <div className="header-user-chip" onClick={() => onNavigate('conta')} title="Minha Conta">
-              <span className="chip-name">{userFirstName}</span>
-              <div className="user-avatar-badge small">{userInitial}</div>
-            </div>
             <button
               type="button"
-              className="header-logout-btn-mobile"
+              className="header-user-btn"
+              onClick={() => onNavigate('conta')}
+              title="Meu Perfil"
+            >
+              <span className="user-initial-square">{userInitial}</span>
+              <span className="user-label-name">{userFirstName}</span>
+            </button>
+            <button
+              type="button"
+              className="header-logout-btn"
               onClick={onLogout}
               title="Encerrar Sessão"
             >
@@ -153,7 +155,7 @@ export default function ResponsiveAppLayout({
           {children}
         </main>
 
-        {/* NAVEGAÇÃO INFERIOR PARA MOBILE (< 768px) */}
+        {/* NAVEGAÇÃO INFERIOR PARA MOBILE (< 860px) */}
         <nav className="mobile-bottom-tab-bar" aria-label="Navegação Mobile">
           {navItems.map((item) => {
             const isActive = currentScreen === item.id;
@@ -165,7 +167,7 @@ export default function ResponsiveAppLayout({
                 onClick={() => onNavigate(item.id)}
               >
                 <span className="mobile-tab-icon">{item.icon}</span>
-                <span className="mobile-tab-label">{item.label.split(' ')[0]}</span>
+                <span className="mobile-tab-label">{item.label}</span>
               </button>
             );
           })}
