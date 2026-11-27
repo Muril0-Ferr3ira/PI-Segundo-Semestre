@@ -1,111 +1,134 @@
-# ⏰ Pontoazul — Sistema de Ponto Eletrônico Inteligente
-### Projeto Integrador (PI) | Arquitetura Corporativa com Docker, PHP Laravel e React.js
+# Pontoazul — Sistema de Ponto Eletrônico Inteligente
 
-O **Pontoazul** é uma solução completa de controle de jornada de trabalho em conformidade com as diretrizes do Ministério do Trabalho (Portaria 671/2021). O sistema conta com validação biométrica facial, geofencing com cálculo de distância esférica (fórmula de Haversine), gestão de banco de horas em tempo real e portal de liderança para homologação de justificativas e ajustes.
+[![CI — Pontoazul](https://github.com/Muril0-Ferr3ira/PI-Segundo-Semestre/actions/workflows/ci.yml/badge.svg)](https://github.com/Muril0-Ferr3ira/PI-Segundo-Semestre/actions/workflows/ci.yml)
+
+### Projeto Integrador (PI) | Arquitetura Corporativa com Docker, PHP Laravel 13, PostgreSQL e React.js
+
+O **Pontoazul** é uma solução completa de controle de jornada de trabalho alinhada às diretrizes da **Portaria MTE 671/2021** (REP-P). O sistema oferece validação biométrica facial com suporte à webcam do navegador, geofencing por distância esférica (**fórmula de Haversine**), emissão de comprovante digital com **NSR** e assinatura criptográfica **HMAC-SHA256**, gestão de banco de horas em tempo real com exportação CSV e portal completo de liderança para homologação e gestão de equipe.
 
 ---
 
-## 🏛️ Arquitetura do Projeto
-
-O ecossistema foi desacoplado em serviços conteinerizados via **Docker Compose**:
+## Arquitetura do Projeto
 
 ```text
 controle_ponto/
-├── docker-compose.yml           # Orquestração multi-container (Postgres, PHP-FPM, Nginx, React)
+├── .github/workflows/ci.yml       # Pipeline CI (PHPUnit + Oxlint + Vite Build)
+├── docker-compose.yml             # Orquestração (Postgres 16, PHP-FPM, Nginx, React)
 ├── docker/
-│   ├── php/Dockerfile           # PHP 8.4-FPM com extensões PostgreSQL, GD, BCMath e Composer
-│   ├── php/local.ini            # Configurações de timezone e upload de imagens
-│   ├── nginx/default.conf       # Servidor web Nginx configurado com headers OWASP
-│   └── frontend/Dockerfile      # Node 22 Alpine com Vite em modo host
-├── backend/                     # API REST em PHP Laravel 11/13
+│   ├── php/Dockerfile             # PHP 8.4-FPM com extensões PostgreSQL, GD e BCMath
+│   ├── php/local.ini              # Timezone America/Sao_Paulo e limites de upload
+│   ├── nginx/default.conf         # Nginx com cabeçalhos de segurança OWASP
+│   └── frontend/Dockerfile        # Node 22 Alpine com Vite
+├── backend/                       # API RESTful em PHP Laravel 13 + Sanctum
 │   ├── app/
-│   │   ├── Http/Controllers/Api # Auth, Ponto, Justificativa, Ajustes, BancoHoras, Gestor
-│   │   ├── Models/              # Eloquent Models com relacionamentos estritos
-│   │   └── Services/            # GeolocationService (Haversine), BiometriaService, BancoHorasService
+│   │   ├── Http/Controllers/Api/  # Auth, Ponto, Justificativa, Ajuste, BancoHoras, Gestor
+│   │   ├── Http/Middleware/       # EnsureUserIsGestor (RBAC)
+│   │   ├── Models/                # Eloquent Models e relacionamentos
+│   │   └── Services/              # GeolocationService, BiometriaService, BancoHorasService, ComprovanteService
 │   ├── database/
-│   │   ├── migrations/          # Schema relacional completo com índices otimizados
-│   │   └── seeders/             # Dados reais prontos para homologação
-│   └── routes/api.php           # Rotas RESTful versionadas (/api/v1/...)
-├── frontend/                    # Single Page Application (React.js + Vite)
-│   ├── src/
-│   │   ├── components/          # IPhoneFrame, FacialScannerModal, JustificativaModal
-│   │   ├── pages/               # LoginView, HomePontoView, HistoricoView, GestorDashboardView
-│   │   └── services/api.js      # Cliente Axios com interceptor Bearer Token
-├── database/                    # Especificações e referências SQL originais (Supabase/Postgres)
-├── iniciar_com_docker.bat       # Script 1-clique para inicialização via Docker
-└── iniciar_local_sem_docker.bat # Script 1-clique para desenvolvimento local direto
+│   │   ├── migrations/            # Schema relacional + campos NSR/Hash Portaria 671
+│   │   └── seeders/               # Dados iniciais de demonstração
+│   ├── routes/api.php             # Rotas versionadas (/api/v1/...)
+│   └── tests/                     # Testes Unitários e de Feature (PHPUnit)
+├── frontend/                      # SPA React 19 + Vite + Lucide React
+│   ├── .env.example               # Variável VITE_API_URL
+│   └── src/
+│       ├── components/            # ResponsiveAppLayout, FacialScannerModal, JustificativaModal, ComprovanteModal
+│       ├── pages/                 # LoginView, HomePontoView, HistoricoView, JustificativasView, GestorDashboardView, MinhaContaView
+│       └── services/api.js        # Cliente Axios com Bearer Token e tratamento 401
+├── database/supabase/             # Referência SQL PostgreSQL/Supabase original
+├── iniciar_com_docker.bat         # Inicialização 1-clique via Docker
+└── iniciar_local_sem_docker.bat   # Inicialização 1-clique local (PHP + Node)
 ```
 
 ---
 
-## 🚀 Como Executar
+## Como Executar
 
 ### Opção 1: Via Docker (Recomendado)
-Certifique-se de que o **Docker Desktop** esteja aberto:
+Com o **Docker Desktop** em execução:
+
 ```bash
 # 1. Subir todos os containers
 docker compose up -d --build
 
-# 2. Executar migrações e seeds automáticas
+# 2. Executar migrações e seeds
 docker compose exec backend php artisan migrate --seed --force
 ```
-Ou dê dois cliques no arquivo `iniciar_com_docker.bat`.
+
+Ou execute `iniciar_com_docker.bat` no Windows.
 
 - **Frontend React**: [http://localhost:5173](http://localhost:5173)
 - **Backend Laravel API**: [http://localhost:8000/api/v1](http://localhost:8000/api/v1)
 - **Banco PostgreSQL**: `localhost:5432` (database: `controle_ponto`, user: `postgres`, pass: `postgres`)
 
----
+### Opção 2: Desenvolvimento Local sem Docker (PHP 8.3+/8.4 + Node 22+)
 
-### Opção 2: Localmente sem Docker
-Caso prefira rodar diretamente no host Windows (PHP 8.4 e Node já instalados):
 ```bash
-# Terminal 1 - Backend:
+# 1. Configurar Backend
 cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
 php artisan serve --port=8000
 
-# Terminal 2 - Frontend:
+# 2. Em outro terminal, configurar Frontend
 cd frontend
+npm install
+cp .env.example .env
 npm run dev
 ```
-Ou dê dois cliques no arquivo `iniciar_local_sem_docker.bat`.
+
+Ou utilize `iniciar_local_sem_docker.bat` após a instalação inicial das dependências.
 
 ---
 
-## 🔑 Credenciais para Teste e Apresentação do PI
+## Credenciais de Demonstração
 
 | Perfil | E-mail | Senha | Funcionalidades |
 |---|---|---|---|
-| **Funcionária** | `marina@acme.com.br` | `123456` | Batida facial, simulação no raio / fora do raio, linha do tempo diária, espelho de ponto e solicitação de ajustes |
-| **Gestor / RH** | `rh@acme.com.br` | `123456` | Métricas da equipe hoje, aprovação/rejeição de justificativas externas e homologação de ajustes de horários |
-| **Administrador** | `admin@pontoazul.com.br` | `123456` | Acesso administrativo irrestrito |
+| **Funcionária** | `marina@acme.com.br` | `123456` | Batida facial (webcam/simulação), GPS real ou simulado, comprovante REP-P (NSR + SHA-256), espelho mensal, exportação CSV, justificativas e ajustes |
+| **Gestor / RH** | `rh@acme.com.br` | `123456` | Métricas da equipe, aprovação/rejeição com parecer, CRUD de colaboradores, espelho individual e configuração de geofencing da empresa |
+| **Administrador** | `admin@pontoazul.com.br` | `123456` | Acesso administrativo completo ao portal de gestão |
 
 ---
 
-## 📡 Principais Endpoints da API REST (`/api/v1`)
+## Endpoints da API REST (`/api/v1`)
 
 ### Autenticação (Sanctum)
-- `POST /api/v1/auth/login`: Autentica funcionário ou gestor e emite Token Bearer.
-- `GET /api/v1/auth/me`: Retorna os dados completos do usuário autenticado.
-- `POST /api/v1/auth/logout`: Revoga o token atual.
+- `POST /api/v1/auth/login` — Autentica usuário e emite Token Bearer.
+- `GET /api/v1/auth/me` — Retorna dados do usuário autenticado.
+- `POST /api/v1/auth/logout` — Revoga o token atual.
 
-### Registro de Ponto & Geofencing
-- `GET /api/v1/pontos/hoje`: Retorna as batidas do dia, próxima etapa esperada e horas trabalhadas hoje.
-- `POST /api/v1/pontos/registrar`: Processa latitude, longitude, foto e biometria com cálculo esférico Haversine. Retorna `valido` (201) ou `fora_do_raio` (422).
-- `GET /api/v1/pontos/historico`: Histórico paginado de batidas com filtros por data.
+### Registro de Ponto & Comprovante REP-P
+- `GET /api/v1/pontos/hoje` — Jornada do dia, próxima etapa e total de horas trabalhadas.
+- `POST /api/v1/pontos/registrar` — Registra batida com Haversine, biometria facial, NSR e hash HMAC-SHA256 (`201` válido, `422` fora do raio/biometria inválida, `409` etapa duplicada/jornada completa).
+- `GET /api/v1/pontos/historico` — Histórico paginado com filtros `data_inicio` e `data_fim`.
+- `GET /api/v1/pontos/{id}/comprovante` — Comprovante digital oficial (Portaria MTE 671/2021).
 
-### Justificativas & Ajustes
-- `POST /api/v1/justificativas`: Envia justificativa para ponto fora do raio ou esquecimento.
-- `GET /api/v1/justificativas`: Lista justificativas do funcionário.
-- `POST /api/v1/ajustes`: Solicita ajuste manual de horário em um registro.
+### Banco de Horas, Justificativas & Ajustes
+- `GET /api/v1/banco-horas?mes=YYYY-MM` — Resumo mensal do banco de horas e espelho agrupado por dia.
+- `GET /api/v1/banco-horas/exportar?mes=YYYY-MM` — Exportação do espelho mensal em CSV (`UTF-8 BOM`).
+- `GET /api/v1/justificativas` e `POST /api/v1/justificativas` — Listagem e envio de justificativas do colaborador.
+- `GET /api/v1/ajustes` e `POST /api/v1/ajustes` — Listagem e solicitação de ajuste de horário.
 
-### Banco de Horas
-- `GET /api/v1/banco-horas`: Espelho mensal com saldo acumulado (+02h 15min), horas extras e débitos.
+### Portal do Gestor / RH (Protegido por RBAC `gestor`/`admin`)
+- `GET /api/v1/gestor/dashboard` — Métricas da equipe e pendências.
+- `GET /api/v1/gestor/justificativas?status=...` e `PATCH /api/v1/gestor/justificativas/{id}` — Fila e decisão de justificativas.
+- `GET /api/v1/gestor/ajustes?status=...` e `PATCH /api/v1/gestor/ajustes/{id}` — Fila e homologação de ajustes.
+- `GET /api/v1/gestor/funcionarios`, `POST /api/v1/gestor/funcionarios`, `PATCH /api/v1/gestor/funcionarios/{id}` — Gestão completa de colaboradores.
+- `GET /api/v1/gestor/funcionarios/{id}/espelho?mes=YYYY-MM` — Espelho individual do colaborador.
+- `GET /api/v1/gestor/empresa` e `PATCH /api/v1/gestor/empresa` — Consulta e edição de sede e raio de geofencing.
 
-### Portal do Gestor / RH
-- `GET /api/v1/gestor/dashboard`: Métricas da equipe (total, presentes hoje, pendências).
-- `GET /api/v1/gestor/justificativas`: Fila de justificativas aguardando análise.
-- `PATCH /api/v1/gestor/justificativas/{id}`: Aprovação ou reprovação de justificativa.
-- `GET /api/v1/gestor/ajustes`: Fila de ajustes de horários aguardando homologação.
-- `PATCH /api/v1/gestor/ajustes/{id}`: Homologação do ajuste.
-- `GET /api/v1/gestor/funcionarios`: Listagem da equipe da empresa.
+---
+
+## Testes e Qualidade
+
+```bash
+# Backend (Unit + Feature)
+cd backend && php artisan test
+
+# Frontend (Lint + Build)
+cd frontend && npm run lint && npm run build
+```
