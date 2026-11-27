@@ -21,9 +21,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
-      // Token expirado ou inválido
-      // localStorage.removeItem('pontoazul_token');
+    const requestUrl = error.config?.url || '';
+    if (error.response?.status === 401 && !requestUrl.includes('/auth/login')) {
+      localStorage.removeItem('pontoazul_token');
+      localStorage.removeItem('pontoazul_user');
+      window.dispatchEvent(new Event('pontoazul:unauthorized'));
     }
     return Promise.reject(error);
   }
@@ -41,11 +43,16 @@ export const authService = {
   },
   me: async () => {
     const res = await api.get('/auth/me');
+    if (res.data?.user) {
+      localStorage.setItem('pontoazul_user', JSON.stringify(res.data.user));
+    }
     return res.data;
   },
   logout: async () => {
     try {
       await api.post('/auth/logout');
+    } catch {
+      // Ignora falha de revogação se o token já tiver expirado
     } finally {
       localStorage.removeItem('pontoazul_token');
       localStorage.removeItem('pontoazul_user');
@@ -53,7 +60,12 @@ export const authService = {
   },
   getCurrentUser: () => {
     const user = localStorage.getItem('pontoazul_user');
-    return user ? JSON.parse(user) : null;
+    if (!user) return null;
+    try {
+      return JSON.parse(user);
+    } catch {
+      return null;
+    }
   },
 };
 
@@ -71,8 +83,19 @@ export const pontoService = {
     const res = await api.get('/pontos/historico', { params });
     return res.data;
   },
+  getComprovante: async (id) => {
+    const res = await api.get(`/pontos/${id}/comprovante`);
+    return res.data;
+  },
   getBancoHoras: async (mes = null) => {
     const res = await api.get('/banco-horas', { params: mes ? { mes } : {} });
+    return res.data;
+  },
+  exportarEspelhoCsv: async (mes = null) => {
+    const res = await api.get('/banco-horas/exportar', {
+      params: mes ? { mes } : {},
+      responseType: 'blob',
+    });
     return res.data;
   },
 };
@@ -130,6 +153,28 @@ export const gestorService = {
   },
   getFuncionarios: async () => {
     const res = await api.get('/gestor/funcionarios');
+    return res.data;
+  },
+  criarFuncionario: async (dados) => {
+    const res = await api.post('/gestor/funcionarios', dados);
+    return res.data;
+  },
+  atualizarFuncionario: async (id, dados) => {
+    const res = await api.patch(`/gestor/funcionarios/${id}`, dados);
+    return res.data;
+  },
+  getEspelhoFuncionario: async (id, mes = null) => {
+    const res = await api.get(`/gestor/funcionarios/${id}/espelho`, {
+      params: mes ? { mes } : {},
+    });
+    return res.data;
+  },
+  getEmpresa: async () => {
+    const res = await api.get('/gestor/empresa');
+    return res.data;
+  },
+  atualizarEmpresa: async (dados) => {
+    const res = await api.patch('/gestor/empresa', dados);
     return res.data;
   },
 };

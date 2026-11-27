@@ -8,11 +8,13 @@ export default function ResponsiveAppLayout({
   onLogout,
   children,
 }) {
-  const isGestor = user?.role === 'gestor';
+  const isGestor = user?.role === 'gestor' || user?.role === 'admin';
   const userInitial = user?.nome ? user.nome.charAt(0).toUpperCase() : 'U';
   const userFirstName = user?.nome ? user.nome.split(' ')[0] : 'Colaborador';
-  const userCargo = user?.funcionario?.cargo || (isGestor ? 'Gestor de RH' : 'Colaborador');
-  const empresaNome = user?.empresa?.nome || 'ACME Matriz';
+  const userCargo = user?.funcionario?.cargo
+    || user?.gestor?.departamento
+    || (user?.role === 'admin' ? 'Administrador' : isGestor ? 'Gestor de RH' : 'Colaborador');
+  const empresaNome = user?.empresa?.nome || 'Pontoazul';
 
   const navItems = isGestor
     ? [
@@ -35,7 +37,7 @@ export default function ResponsiveAppLayout({
       case 'justificativas':
         return 'Solicitações & Justificativas';
       case 'conta':
-        return 'Perfil & Vínculo Empregatício';
+        return 'Perfil & Conformidade Legal';
       case 'gestor':
         return 'Painel de Homologação de Equipe';
       default:
@@ -64,7 +66,7 @@ export default function ResponsiveAppLayout({
         <div className="sidebar-user-card" onClick={() => onNavigate('conta')} title="Ver meu perfil">
           <div className="user-avatar-badge">{userInitial}</div>
           <div className="sidebar-user-info">
-            <strong className="sidebar-user-name">{user?.nome || 'Marina Silva'}</strong>
+            <strong className="sidebar-user-name">{user?.nome || 'Usuário'}</strong>
             <span className="sidebar-user-role">{userCargo}</span>
             <span className="sidebar-user-company">
               <MapPin size={11} style={{ display: 'inline-block', marginRight: 4, verticalAlign: 'middle' }} />

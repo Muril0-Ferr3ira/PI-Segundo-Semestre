@@ -8,41 +8,46 @@ import JustificativasView from './pages/JustificativasView';
 import GestorDashboardView from './pages/GestorDashboardView';
 import MinhaContaView from './pages/MinhaContaView';
 
-const DEMO_USER = {
-  id: 1,
-  nome: 'Marina Silva',
-  email: 'marina@acme.com.br',
-  role: 'funcionario',
-  empresa: { nome: 'ACME Matriz', local_trabalho: 'Sede Central', raio_permitido: 150 },
-  funcionario: { cargo: 'Analista de Produto Pleno', carga_horaria_diaria: 480 },
+const getInitialScreen = (user) => {
+  if (!user) return 'login';
+  return user.role === 'gestor' || user.role === 'admin' ? 'gestor' : 'home';
 };
 
 export default function App() {
-  const [user, setUser] = useState(null);
-  const [currentScreen, setCurrentScreen] = useState('home');
+  const [user, setUser] = useState(() => authService.getCurrentUser());
+  const [currentScreen, setCurrentScreen] = useState(() => getInitialScreen(authService.getCurrentUser()));
 
   useEffect(() => {
-    const savedUser = authService.getCurrentUser();
-    if (savedUser) {
-      setUser(savedUser);
-      setCurrentScreen(savedUser.role === 'gestor' ? 'gestor' : 'home');
-      return;
+    let cancelled = false;
+    const token = localStorage.getItem('pontoazul_token');
+
+    if (token) {
+      authService.me()
+        .then((data) => {
+          if (!cancelled && data?.user) {
+            setUser(data.user);
+          }
+        })
+        .catch(() => {
+          // O interceptor 401 dispara o evento pontoazul:unauthorized
+        });
     }
 
-    authService.login('marina@acme.com.br', '123456')
-      .then((data) => {
-        setUser(data.user);
-        setCurrentScreen('home');
-      })
-      .catch(() => {
-        setUser(DEMO_USER);
-        setCurrentScreen('home');
-      });
+    const handleUnauthorized = () => {
+      setUser(null);
+      setCurrentScreen('login');
+    };
+
+    window.addEventListener('pontoazul:unauthorized', handleUnauthorized);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pontoazul:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const handleLoginSuccess = (loggedUser) => {
     setUser(loggedUser);
-    setCurrentScreen(loggedUser.role === 'gestor' ? 'gestor' : 'home');
+    setCurrentScreen(getInitialScreen(loggedUser));
   };
 
   const handleLogout = async () => {
@@ -59,6 +64,8 @@ export default function App() {
     );
   }
 
+  const isGestorOrAdmin = user.role === 'gestor' || user.role === 'admin';
+
   const renderActiveScreen = () => {
     switch (currentScreen) {
       case 'gestor':
@@ -71,7 +78,7 @@ export default function App() {
         return <MinhaContaView user={user} onLogout={handleLogout} onNavigate={setCurrentScreen} />;
       case 'home':
       default:
-        return user.role === 'gestor'
+        return isGestorOrAdmin
           ? <GestorDashboardView user={user} onLogout={handleLogout} />
           : <HomePontoView user={user} onNavigate={setCurrentScreen} />;
     }
