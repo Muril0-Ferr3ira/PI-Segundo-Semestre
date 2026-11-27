@@ -15,6 +15,7 @@ class Ponto extends Model
     protected $table = 'pontos';
 
     protected $fillable = [
+        'nsr',
         'funcionario_id',
         'tipo',
         'data_hora',
@@ -26,9 +27,11 @@ class Ponto extends Model
         'score_biometria',
         'biometria_validada',
         'status',
+        'hash_comprovante',
     ];
 
     protected $casts = [
+        'nsr' => 'integer',
         'data_hora' => 'datetime',
         'registrado_em' => 'datetime',
         'latitude' => 'float',

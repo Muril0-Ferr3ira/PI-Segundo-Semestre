@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class JustificativaController extends Controller
 {
     /**
-     * Envia uma nova justificativa de ponto fora do raio ou ajuste.
+     * Envia uma nova justificativa de ponto fora do raio ou ocorrência.
      */
     public function store(Request $request): JsonResponse
     {
@@ -23,16 +23,45 @@ class JustificativaController extends Controller
             'anexo' => 'nullable|string|max:255',
         ]);
 
-        $user = $request->user();
-        $funcionario = $user->funcionario;
+        $funcionario = $request->user()->funcionario;
 
         if (!$funcionario) {
-            return response()->json(['detail' => 'Perfil de funcionário não localizado.'], 404);
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
+                'title' => 'Perfil não localizado',
+                'status' => 404,
+                'detail' => 'Perfil de funcionário não localizado.',
+            ], 404);
+        }
+
+        $pontoId = $validated['ponto_id'] ?? null;
+        if ($pontoId !== null) {
+            $ponto = Ponto::where('id', $pontoId)
+                ->where('funcionario_id', $funcionario->id)
+                ->first();
+
+            if (!$ponto) {
+                return response()->json([
+                    'type' => 'https://api.pontoazul.local/errors/forbidden',
+                    'title' => 'Acesso negado',
+                    'status' => 403,
+                    'detail' => 'O registro de ponto informado não pertence ao usuário autenticado.',
+                ], 403);
+            }
+
+            if (Justificativa::where('ponto_id', $pontoId)->exists()) {
+                return response()->json([
+                    'type' => 'https://api.pontoazul.local/errors/conflict',
+                    'title' => 'Justificativa duplicada',
+                    'status' => 409,
+                    'detail' => 'Já existe uma justificativa vinculada a este registro de ponto.',
+                ], 409);
+            }
         }
 
         $justificativa = Justificativa::create([
             'funcionario_id' => $funcionario->id,
-            'ponto_id' => $validated['ponto_id'] ?? null,
+            'ponto_id' => $pontoId,
             'tipo' => $validated['tipo'],
             'descricao' => $validated['descricao'],
             'anexo' => $validated['anexo'] ?? null,
@@ -54,7 +83,12 @@ class JustificativaController extends Controller
         $funcionario = $request->user()->funcionario;
 
         if (!$funcionario) {
-            return response()->json(['detail' => 'Perfil de funcionário não localizado.'], 404);
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
+                'title' => 'Perfil não localizado',
+                'status' => 404,
+                'detail' => 'Perfil de funcionário não localizado.',
+            ], 404);
         }
 
         $justificativas = Justificativa::with('ponto')

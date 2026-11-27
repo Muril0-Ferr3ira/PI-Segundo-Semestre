@@ -9,6 +9,8 @@ use App\Models\Funcionario;
 use App\Models\Gestor;
 use App\Models\Ponto;
 use App\Models\User;
+use App\Services\BancoHorasService;
+use App\Services\ComprovanteService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -126,54 +128,66 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 7. Pontos Iniciais de Teste para Marina (2 batidas do dia: Entrada 08:02 e Saída Almoço 12:05)
-        Ponto::firstOrCreate(
-            [
-                'funcionario_id' => $funcMarina->id,
-                'tipo' => 'entrada',
-                'data_hora' => Carbon::today()->setHour(8)->setMinute(2),
-            ],
-            [
-                'registrado_em' => Carbon::today()->setHour(8)->setMinute(2),
-                'latitude' => -23.55051000,
-                'longitude' => -46.63330000,
-                'distancia_calculada' => 12.5,
-                'biometria_validada' => true,
-                'score_biometria' => 0.084,
-                'status' => 'valido',
-            ]
-        );
+        $comprovanteService = app(ComprovanteService::class);
+        $bancoHorasService = app(BancoHorasService::class);
 
-        Ponto::firstOrCreate(
-            [
-                'funcionario_id' => $funcMarina->id,
-                'tipo' => 'inicio_intervalo',
-                'data_hora' => Carbon::today()->setHour(12)->setMinute(5),
-            ],
-            [
-                'registrado_em' => Carbon::today()->setHour(12)->setMinute(5),
-                'latitude' => -23.55051500,
-                'longitude' => -46.63330500,
-                'distancia_calculada' => 15.0,
-                'biometria_validada' => true,
-                'score_biometria' => 0.091,
-                'status' => 'valido',
-            ]
-        );
+        $seedPonto = function (
+            int $funcionarioId,
+            string $tipo,
+            Carbon $dataHora,
+            float $lat,
+            float $lon,
+            float $distancia,
+            float $score
+        ) use ($comprovanteService): void {
+            $existente = Ponto::where('funcionario_id', $funcionarioId)
+                ->where('tipo', $tipo)
+                ->where('data_hora', $dataHora)
+                ->first();
 
-        // 8. Banco de Horas do Mês
-        BancoHoras::updateOrCreate(
-            [
-                'funcionario_id' => $funcMarina->id,
-                'mes_referencia' => Carbon::today()->startOfMonth()->toDateString(),
-            ],
-            [
-                'minutos_trabalhados' => 243, // 4h 03min
-                'minutos_extras' => 0,
-                'minutos_devidos' => 237,
-                'saldo_minutos' => -237,
-                'fechado' => false,
-            ]
-        );
+            if ($existente) {
+                return;
+            }
+
+            $nsr = $comprovanteService->gerarProximoNsr();
+            $hash = $comprovanteService->gerarHashComprovante(
+                $nsr,
+                $funcionarioId,
+                $tipo,
+                $dataHora->toIso8601String(),
+                $lat,
+                $lon
+            );
+
+            Ponto::create([
+                'nsr' => $nsr,
+                'funcionario_id' => $funcionarioId,
+                'tipo' => $tipo,
+                'data_hora' => $dataHora,
+                'registrado_em' => $dataHora,
+                'latitude' => $lat,
+                'longitude' => $lon,
+                'distancia_calculada' => $distancia,
+                'biometria_validada' => true,
+                'score_biometria' => $score,
+                'status' => 'valido',
+                'hash_comprovante' => $hash,
+            ]);
+        };
+
+        // 7. Pontos de ontem (jornada completa com +15min extras) e de hoje para Marina
+        $ontem = Carbon::yesterday();
+        $seedPonto($funcMarina->id, 'entrada', $ontem->copy()->setHour(8)->setMinute(0)->setSecond(0), -23.55051200, -46.63330200, 10.2, 0.072);
+        $seedPonto($funcMarina->id, 'inicio_intervalo', $ontem->copy()->setHour(12)->setMinute(0)->setSecond(0), -23.55051400, -46.63330400, 11.4, 0.081);
+        $seedPonto($funcMarina->id, 'fim_intervalo', $ontem->copy()->setHour(13)->setMinute(0)->setSecond(0), -23.55051100, -46.63330100, 9.8, 0.076);
+        $seedPonto($funcMarina->id, 'saida', $ontem->copy()->setHour(17)->setMinute(15)->setSecond(0), -23.55051600, -46.63330600, 13.1, 0.088);
+
+        $hoje = Carbon::today();
+        $seedPonto($funcMarina->id, 'entrada', $hoje->copy()->setHour(8)->setMinute(2)->setSecond(0), -23.55051000, -46.63330000, 12.5, 0.084);
+        $seedPonto($funcMarina->id, 'inicio_intervalo', $hoje->copy()->setHour(12)->setMinute(5)->setSecond(0), -23.55051500, -46.63330500, 15.0, 0.091);
+
+        // 8. Banco de Horas do Mês sincronizado dinamicamente
+        $bancoHorasService->sincronizarBancoHoras($funcMarina, Carbon::today());
+        $bancoHorasService->sincronizarBancoHoras($funcJoao, Carbon::today());
     }
 }

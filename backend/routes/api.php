@@ -28,11 +28,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        // Batidas e Jornada de Ponto
+        // Batidas, Comprovante e Jornada de Ponto
         Route::prefix('pontos')->group(function () {
             Route::get('/hoje', [PontoController::class, 'hoje']);
             Route::post('/registrar', [PontoController::class, 'registrar']);
             Route::get('/historico', [PontoController::class, 'historico']);
+            Route::get('/{id}/comprovante', [PontoController::class, 'comprovante']);
         });
 
         // Justificativas do Funcionário
@@ -43,15 +44,21 @@ Route::prefix('v1')->group(function () {
 
         // Banco de Horas e Espelho de Ponto
         Route::get('/banco-horas', [BancoHorasController::class, 'index']);
+        Route::get('/banco-horas/exportar', [BancoHorasController::class, 'exportar']);
 
-        // Módulo de Gestão e RH
-        Route::prefix('gestor')->group(function () {
+        // Módulo de Gestão e RH (RBAC)
+        Route::prefix('gestor')->middleware('gestor')->group(function () {
             Route::get('/dashboard', [GestorController::class, 'dashboard']);
             Route::get('/justificativas', [GestorController::class, 'justificativas']);
             Route::patch('/justificativas/{id}', [GestorController::class, 'decidirJustificativa']);
             Route::get('/ajustes', [GestorController::class, 'ajustes']);
             Route::patch('/ajustes/{id}', [GestorController::class, 'decidirAjuste']);
             Route::get('/funcionarios', [GestorController::class, 'funcionarios']);
+            Route::post('/funcionarios', [GestorController::class, 'criarFuncionario']);
+            Route::patch('/funcionarios/{id}', [GestorController::class, 'atualizarFuncionario']);
+            Route::get('/funcionarios/{id}/espelho', [GestorController::class, 'espelhoFuncionario']);
+            Route::get('/empresa', [GestorController::class, 'obterEmpresa']);
+            Route::patch('/empresa', [GestorController::class, 'atualizarEmpresa']);
         });
     });
 });

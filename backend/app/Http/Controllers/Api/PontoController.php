@@ -3,21 +3,26 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Funcionario;
 use App\Models\Ponto;
 use App\Services\BancoHorasService;
 use App\Services\BiometriaService;
+use App\Services\ComprovanteService;
 use App\Services\GeolocationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PontoController extends Controller
 {
+    private const ORDEM_ETAPAS = ['entrada', 'inicio_intervalo', 'fim_intervalo', 'saida'];
+
     public function __construct(
         protected GeolocationService $geoService,
         protected BiometriaService $biometriaService,
-        protected BancoHorasService $bancoHorasService
+        protected BancoHorasService $bancoHorasService,
+        protected ComprovanteService $comprovanteService
     ) {}
 
     /**
@@ -30,7 +35,9 @@ class PontoController extends Controller
 
         if (!$funcionario) {
             return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
                 'title' => 'Perfil não localizado',
+                'status' => 404,
                 'detail' => 'Usuário não vinculado como funcionário.',
             ], 404);
         }
@@ -43,17 +50,10 @@ class PontoController extends Controller
             ->orderBy('data_hora', 'asc')
             ->get();
 
-        // Determina a próxima batida lógica esperada
         $tiposRegistrados = $pontosHoje->pluck('tipo')->toArray();
-        $proximoTipo = match (count($tiposRegistrados)) {
-            0 => 'entrada',
-            1 => 'inicio_intervalo',
-            2 => 'fim_intervalo',
-            3 => 'saida',
-            default => 'concluido'
-        };
+        $proximoTipo = collect(self::ORDEM_ETAPAS)
+            ->first(fn (string $etapa) => !in_array($etapa, $tiposRegistrados, true)) ?? 'concluido';
 
-        // Formatação dos 4 steps da jornada diária
         $timeline = [
             'entrada' => $pontosHoje->firstWhere('tipo', 'entrada'),
             'inicio_intervalo' => $pontosHoje->firstWhere('tipo', 'inicio_intervalo'),
@@ -62,11 +62,7 @@ class PontoController extends Controller
         ];
 
         $minutosTrabalhados = $this->bancoHorasService->calcularMinutosTrabalhados($pontosHoje);
-        $horas = intdiv($minutosTrabalhados, 60);
-        $minutos = $minutosTrabalhados % 60;
-        $totalHorasFormatado = sprintf('%02dh %02dmin', $horas, $minutos);
-
-        $jornadaCompleta = count($tiposRegistrados) >= 4;
+        $jornadaCompleta = $proximoTipo === 'concluido';
 
         return response()->json([
             'funcionario' => [
@@ -78,15 +74,15 @@ class PontoController extends Controller
             'empresa' => [
                 'nome' => $funcionario->empresa->nome,
                 'local_trabalho' => $funcionario->empresa->local_trabalho,
-                'latitude' => (float)$funcionario->empresa->latitude,
-                'longitude' => (float)$funcionario->empresa->longitude,
+                'latitude' => (float) $funcionario->empresa->latitude,
+                'longitude' => (float) $funcionario->empresa->longitude,
                 'raio_permitido' => $funcionario->empresa->raio_permitido,
             ],
             'jornada' => [
                 'completa' => $jornadaCompleta,
                 'proxima_etapa' => $proximoTipo,
                 'total_minutos_hoje' => $minutosTrabalhados,
-                'total_horas_formatado' => $totalHorasFormatado,
+                'total_horas_formatado' => $this->bancoHorasService->formatarMinutos($minutosTrabalhados),
                 'timeline' => $timeline,
             ],
             'pontos' => $pontosHoje,
@@ -94,15 +90,15 @@ class PontoController extends Controller
     }
 
     /**
-     * Registra uma nova batida de ponto com validação de geolocalização e biometria.
+     * Registra uma nova batida de ponto com validação de geolocalização, biometria e geração de NSR/hash.
      */
     public function registrar(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'tipo' => 'nullable|in:entrada,inicio_intervalo,fim_intervalo,saida',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'foto_base64' => 'nullable|string',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'foto_base64' => 'nullable|string|max:2000000',
             'face_descriptor' => 'nullable|array',
         ]);
 
@@ -111,19 +107,43 @@ class PontoController extends Controller
 
         if (!$funcionario) {
             return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
                 'title' => 'Perfil não localizado',
+                'status' => 404,
                 'detail' => 'Usuário não vinculado como funcionário.',
             ], 404);
+        }
+
+        $hojeInicio = Carbon::today()->startOfDay();
+        $hojeFim = Carbon::today()->endOfDay();
+
+        $tiposRegistradosHoje = Ponto::where('funcionario_id', $funcionario->id)
+            ->whereBetween('data_hora', [$hojeInicio, $hojeFim])
+            ->pluck('tipo')
+            ->toArray();
+
+        $tipo = $validated['tipo'] ?? collect(self::ORDEM_ETAPAS)
+            ->first(fn (string $etapa) => !in_array($etapa, $tiposRegistradosHoje, true));
+
+        if (!$tipo || in_array($tipo, $tiposRegistradosHoje, true)) {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/conflict',
+                'title' => 'Jornada ou etapa já registrada',
+                'status' => 409,
+                'detail' => $tipo
+                    ? "A batida do tipo '{$tipo}' já foi registrada hoje."
+                    : 'Todas as 4 batidas da jornada de hoje já foram concluídas.',
+            ], 409);
         }
 
         $empresa = $funcionario->empresa;
 
         // 1. Cálculo de Distância (Haversine)
         $distancia = $this->geoService->calcularDistancia(
-            (float)$validated['latitude'],
-            (float)$validated['longitude'],
-            (float)$empresa->latitude,
-            (float)$empresa->longitude
+            (float) $validated['latitude'],
+            (float) $validated['longitude'],
+            (float) $empresa->latitude,
+            (float) $empresa->longitude
         );
 
         $dentroDoRaio = $distancia <= $empresa->raio_permitido;
@@ -142,53 +162,51 @@ class PontoController extends Controller
             $status = 'valido';
         }
 
-        // 4. Tipo automático se não fornecido
-        $tipo = $validated['tipo'] ?? null;
-        if (!$tipo) {
-            $qtdHoje = Ponto::where('funcionario_id', $funcionario->id)
-                ->whereDate('data_hora', Carbon::today())
-                ->count();
+        // 4. Armazenamento opcional da captura facial se for data URI válida
+        $fotoUrl = $this->armazenarFotoBase64($validated['foto_base64'] ?? null, $funcionario->id);
 
-            $tipo = match ($qtdHoje) {
-                0 => 'entrada',
-                1 => 'inicio_intervalo',
-                2 => 'fim_intervalo',
-                default => 'saida',
-            };
-        }
+        // 5. Registro atômico do Ponto com NSR, Hash Portaria 671 e atualização do Banco de Horas
+        $agora = Carbon::now();
+        $ponto = DB::transaction(function () use ($funcionario, $tipo, $agora, $validated, $distancia, $fotoUrl, $biometriaResult, $status) {
+            $nsr = $this->comprovanteService->gerarProximoNsr();
+            $hash = $this->comprovanteService->gerarHashComprovante(
+                $nsr,
+                $funcionario->id,
+                $tipo,
+                $agora->toIso8601String(),
+                (float) $validated['latitude'],
+                (float) $validated['longitude']
+            );
 
-        // 5. Salva foto mock/storage se enviada
-        $fotoUrl = null;
-        if (!empty($validated['foto_base64'])) {
-            $fotoUrl = 'data:image/jpeg;base64,' . substr($validated['foto_base64'], 0, 50) . '...';
-        }
+            $novoPonto = Ponto::create([
+                'nsr' => $nsr,
+                'funcionario_id' => $funcionario->id,
+                'tipo' => $tipo,
+                'data_hora' => $agora,
+                'registrado_em' => $agora,
+                'latitude' => $validated['latitude'],
+                'longitude' => $validated['longitude'],
+                'distancia_calculada' => $distancia,
+                'foto_batida_url' => $fotoUrl,
+                'score_biometria' => $biometriaResult['score'],
+                'biometria_validada' => $biometriaResult['valido'],
+                'status' => $status,
+                'hash_comprovante' => $hash,
+            ]);
 
-        // 6. Registro do Ponto
-        $ponto = Ponto::create([
-            'funcionario_id' => $funcionario->id,
-            'tipo' => $tipo,
-            'data_hora' => Carbon::now(),
-            'registrado_em' => Carbon::now(),
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-            'distancia_calculada' => $distancia,
-            'foto_batida_url' => $fotoUrl,
-            'score_biometria' => $biometriaResult['score'],
-            'biometria_validada' => $biometriaResult['valido'],
-            'status' => $status,
-        ]);
+            $this->bancoHorasService->sincronizarBancoHoras($funcionario, $agora);
 
-        // 7. Atualiza banco de horas
-        $this->bancoHorasService->sincronizarBancoHoras($funcionario, Carbon::now());
+            return $novoPonto;
+        });
 
-        $statusCode = $status === 'fora_do_raio' ? 422 : 201;
+        $statusCode = in_array($status, ['fora_do_raio', 'biometria_invalida'], true) ? 422 : 201;
 
         return response()->json([
             'message' => match ($status) {
                 'valido' => 'Ponto registrado com sucesso!',
                 'fora_do_raio' => 'Atenção: Ponto registrado fora do raio permitido da empresa.',
                 'biometria_invalida' => 'Falha na validação biométrica facial.',
-                default => 'Ponto registrado.'
+                default => 'Ponto registrado.',
             },
             'status' => $status,
             'dentro_do_raio' => $dentroDoRaio,
@@ -200,6 +218,73 @@ class PontoController extends Controller
     }
 
     /**
+     * Retorna o comprovante digital oficial (Portaria MTE 671/2021) de um registro de ponto.
+     */
+    public function comprovante(Request $request, int $id): JsonResponse
+    {
+        $ponto = Ponto::with(['funcionario.user', 'funcionario.empresa'])->findOrFail($id);
+        $user = $request->user();
+
+        $ehDono = $user->funcionario && $ponto->funcionario_id === $user->funcionario->id;
+        $ehGestorMesmaEmpresa = $user->isGestor() && (
+            $user->role === 'admin' ||
+            $user->gestor?->empresa_id === $ponto->funcionario?->empresa_id
+        );
+
+        if (!$ehDono && !$ehGestorMesmaEmpresa) {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/forbidden',
+                'title' => 'Acesso negado',
+                'status' => 403,
+                'detail' => 'Você não tem permissão para visualizar este comprovante.',
+            ], 403);
+        }
+
+        $funcionario = $ponto->funcionario;
+        $empresa = $funcionario->empresa;
+        $nsr = $ponto->nsr ?? $ponto->id;
+        $hash = $ponto->hash_comprovante ?? $this->comprovanteService->gerarHashComprovante(
+            $nsr,
+            $ponto->funcionario_id,
+            $ponto->tipo,
+            Carbon::parse($ponto->data_hora)->toIso8601String(),
+            (float) $ponto->latitude,
+            (float) $ponto->longitude
+        );
+
+        return response()->json([
+            'comprovante' => [
+                'titulo' => 'Comprovante de Registro de Ponto do Trabalhador (REP-P)',
+                'portaria' => 'Portaria MTE 671/2021',
+                'nsr' => $nsr,
+                'nsr_formatado' => str_pad((string) $nsr, 9, '0', STR_PAD_LEFT),
+                'hash_comprovante' => $hash,
+                'ponto_id' => $ponto->id,
+                'tipo' => $ponto->tipo,
+                'data_hora' => Carbon::parse($ponto->data_hora)->toIso8601String(),
+                'status' => $ponto->status,
+                'latitude' => $ponto->latitude,
+                'longitude' => $ponto->longitude,
+                'distancia_calculada' => $ponto->distancia_calculada,
+                'biometria_validada' => $ponto->biometria_validada,
+                'score_biometria' => $ponto->score_biometria,
+                'empresa' => [
+                    'nome' => $empresa->nome,
+                    'cnpj' => $empresa->cnpj,
+                    'local_trabalho' => $empresa->local_trabalho,
+                ],
+                'funcionario' => [
+                    'id' => $funcionario->id,
+                    'nome' => $funcionario->user->name,
+                    'email' => $funcionario->user->email,
+                    'cargo' => $funcionario->cargo,
+                    'matricula' => 'ACME-' . str_pad((string) $funcionario->user->id, 4, '0', STR_PAD_LEFT),
+                ],
+            ],
+        ], 200);
+    }
+
+    /**
      * Histórico de pontos com filtros de data.
      */
     public function historico(Request $request): JsonResponse
@@ -208,7 +293,12 @@ class PontoController extends Controller
         $funcionario = $user->funcionario;
 
         if (!$funcionario) {
-            return response()->json(['detail' => 'Funcionário não encontrado'], 404);
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
+                'title' => 'Perfil não localizado',
+                'status' => 404,
+                'detail' => 'Funcionário não encontrado.',
+            ], 404);
         }
 
         $query = Ponto::where('funcionario_id', $funcionario->id)
@@ -226,5 +316,23 @@ class PontoController extends Controller
             ->paginate($request->query('per_page', 20));
 
         return response()->json($pontos, 200);
+    }
+
+    private function armazenarFotoBase64(?string $fotoBase64, int $funcionarioId): ?string
+    {
+        if (empty($fotoBase64) || !preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/', $fotoBase64, $matches)) {
+            return null;
+        }
+
+        $bytes = base64_decode($matches[2], true);
+        if ($bytes === false) {
+            return null;
+        }
+
+        $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+        $path = "pontos/ponto_{$funcionarioId}_" . uniqid('', true) . ".{$ext}";
+        Storage::disk('public')->put($path, $bytes);
+
+        return '/storage/' . $path;
     }
 }
