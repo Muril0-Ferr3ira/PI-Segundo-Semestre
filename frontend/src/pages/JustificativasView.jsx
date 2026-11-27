@@ -1,36 +1,57 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, FileText, Check, X, Hourglass, Paperclip } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ArrowLeft, Plus, FileText, Check, X, Hourglass, Paperclip, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { justificativaService } from '../services/api';
 import JustificativaModal from '../components/JustificativaModal';
 
 export default function JustificativasView({ onNavigate }) {
   const [justificativas, setJustificativas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [feedbackSuccess, setFeedbackSuccess] = useState('');
+  const [feedbackError, setFeedbackError] = useState('');
 
-  const carregar = async () => {
-    try {
-      setLoading(true);
-      const res = await justificativaService.listar();
-      setJustificativas(res.data || []);
-    } catch (err) {
-      console.error('Erro ao buscar justificativas:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const reload = useCallback(async () => {
+    const res = await justificativaService.listar();
+    setJustificativas(res.data || []);
+  }, []);
 
   useEffect(() => {
-    carregar();
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await justificativaService.listar();
+        if (!cancelled) {
+          setJustificativas(res.data || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setFeedbackError(err.response?.data?.detail || 'Erro ao buscar justificativas.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleNovaJustificativa = async (dados) => {
     try {
+      setSubmitting(true);
+      setFeedbackError('');
       await justificativaService.enviar(dados);
       setShowModal(false);
-      await carregar();
+      setFeedbackSuccess('Justificativa enviada com sucesso! Aguardando análise do gestor.');
+      await reload();
     } catch (err) {
-      alert('Erro ao enviar justificativa: ' + (err.response?.data?.detail || err.message));
+      setFeedbackError(err.response?.data?.detail || err.message || 'Erro ao enviar justificativa.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -61,6 +82,28 @@ export default function JustificativasView({ onNavigate }) {
           </button>
         </div>
       </header>
+
+      {feedbackSuccess && (
+        <div className="alert-success-banner">
+          <CheckCircle2 size={16} />
+          <span>{feedbackSuccess}</span>
+          <button type="button" className="btn-banner-close" onClick={() => setFeedbackSuccess('')}>
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {feedbackError && (
+        <div className="alert-error-box" style={{ marginBottom: 16, justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <span>{feedbackError}</span>
+          </div>
+          <button type="button" className="btn-banner-close" onClick={() => setFeedbackError('')}>
+            Fechar
+          </button>
+        </div>
+      )}
 
       <div className="justificativas-stats-bar">
         <div className="stat-badge-summary">
@@ -128,6 +171,19 @@ export default function JustificativasView({ onNavigate }) {
                   </div>
                 )}
 
+                {j.status !== 'pendente' && (
+                  <div className="justificativa-decisao-box">
+                    {j.observacao_gestor && (
+                      <p className="ajuste-decisao-obs">Parecer do gestor: {j.observacao_gestor}</p>
+                    )}
+                    {j.decidido_em && (
+                      <span className="date-sent">
+                        Analisado em: {new Date(j.decidido_em).toLocaleDateString('pt-BR')}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <div className="justificativa-footer-info">
                   <span className="date-sent">
                     Enviado em: {new Date(j.data_envio).toLocaleDateString('pt-BR')} às{' '}
@@ -140,12 +196,11 @@ export default function JustificativasView({ onNavigate }) {
         )}
       </section>
 
-      {/* Modal de Nova Justificativa */}
       {showModal && (
         <JustificativaModal
           onClose={() => setShowModal(false)}
           onSubmit={handleNovaJustificativa}
-          loading={loading}
+          loading={submitting}
         />
       )}
     </div>

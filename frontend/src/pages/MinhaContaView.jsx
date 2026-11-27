@@ -3,13 +3,23 @@ import { ArrowLeft, Building2, LogOut, FileText, ShieldCheck, Camera, MapPin, Sc
 
 export default function MinhaContaView({ user, onLogout, onNavigate }) {
   const func = user?.funcionario;
-  const empresa = user?.empresa || func?.empresa;
+  const gestor = user?.gestor;
+  const empresa = user?.empresa || func?.empresa || gestor?.empresa;
+  const isGestorOrAdmin = user?.role === 'gestor' || user?.role === 'admin';
   const initial = user?.nome ? user.nome.charAt(0).toUpperCase() : 'U';
+
+  const roleLabel = user?.role === 'admin'
+    ? 'Administrador do Sistema'
+    : isGestorOrAdmin
+      ? `Gestor · ${gestor?.departamento || 'RH'}`
+      : (func?.cargo || 'Colaborador');
+
+  const homeScreen = isGestorOrAdmin ? 'gestor' : 'home';
 
   return (
     <div className="minha-conta-layout">
       <header className="view-sub-header">
-        <button type="button" className="btn-back-nav" onClick={() => onNavigate('home')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <button type="button" className="btn-back-nav" onClick={() => onNavigate(homeScreen)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <ArrowLeft size={14} />
           <span>Voltar para Início</span>
         </button>
@@ -24,18 +34,24 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
           <div className="profile-avatar-large">
             {initial}
           </div>
-          <h3 className="profile-name-bold">{user?.nome || 'Marina Silva'}</h3>
-          <span className="profile-role-sub">{func?.cargo || 'Colaborador ACME'}</span>
+          <h3 className="profile-name-bold">{user?.nome}</h3>
+          <span className="profile-role-sub">{roleLabel}</span>
           <span className="profile-email-badge">{user?.email}</span>
 
-          <div className="profile-company-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Building2 size={13} />
-            <span>{empresa?.nome || 'ACME Corporation'}</span>
-          </div>
+          {empresa?.nome && (
+            <div className="profile-company-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Building2 size={13} />
+              <span>{empresa.nome}</span>
+            </div>
+          )}
 
           <div className="profile-status-box">
             <span className="status-indicator-dot"></span>
-            <span>Contrato Ativo · CLT</span>
+            <span>
+              {isGestorOrAdmin
+                ? `Acesso Autorizado · ${user?.role?.toUpperCase()}`
+                : 'Contrato Ativo · CLT'}
+            </span>
           </div>
 
           <div className="profile-logout-wrap">
@@ -52,31 +68,52 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
               <span className="group-card-icon">
                 <FileText size={18} color="#0e656d" />
               </span>
-              <h4>Vínculo Empregatício & Jornada</h4>
+              <h4>{isGestorOrAdmin ? 'Dados Administrativos & Organização' : 'Vínculo Empregatício & Jornada'}</h4>
             </div>
 
             <div className="detail-rows-list">
               <div className="detail-item-row">
-                <span className="detail-key">Empresa Empregadora</span>
-                <strong className="detail-val">{empresa?.nome || 'ACME Matriz'}</strong>
+                <span className="detail-key">Empresa</span>
+                <strong className="detail-val">{empresa?.nome || 'Administração Global'}</strong>
               </div>
               <div className="detail-item-row">
                 <span className="detail-key">Local de Trabalho / Sede</span>
-                <strong className="detail-val">{empresa?.local_trabalho || 'Sede Central'}</strong>
+                <strong className="detail-val">{empresa?.local_trabalho || 'Sede Principal'}</strong>
               </div>
+              {isGestorOrAdmin ? (
+                <>
+                  <div className="detail-item-row">
+                    <span className="detail-key">Perfil de Acesso</span>
+                    <strong className="detail-val">{user?.role === 'admin' ? 'Administrador' : 'Gestor / RH'}</strong>
+                  </div>
+                  <div className="detail-item-row">
+                    <span className="detail-key">Departamento</span>
+                    <strong className="detail-val">{gestor?.departamento || 'Gestão Geral'}</strong>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="detail-item-row">
+                    <span className="detail-key">Carga Horária Contratual</span>
+                    <strong className="detail-val">
+                      {func?.carga_horaria_diaria
+                        ? `${(func.carga_horaria_diaria / 60).toFixed(0)}h diárias`
+                        : '8h diárias'}
+                    </strong>
+                  </div>
+                  <div className="detail-item-row">
+                    <span className="detail-key">Data de Admissão</span>
+                    <strong className="detail-val">
+                      {func?.data_admissao
+                        ? new Date(func.data_admissao).toLocaleDateString('pt-BR')
+                        : 'Não informada'}
+                    </strong>
+                  </div>
+                </>
+              )}
               <div className="detail-item-row">
-                <span className="detail-key">Carga Horária Contratual</span>
-                <strong className="detail-val">
-                  {func?.carga_horaria_diaria ? `${func.carga_horaria_diaria / 60}h diárias (44h semanais)` : '8h diárias'}
-                </strong>
-              </div>
-              <div className="detail-item-row">
-                <span className="detail-key">Data de Admissão</span>
-                <strong className="detail-val">{func?.data_admissao || '15/01/2025'}</strong>
-              </div>
-              <div className="detail-item-row">
-                <span className="detail-key">Matrícula Funcional</span>
-                <strong className="detail-val">ACME-{user?.id ? String(user.id).padStart(4, '0') : '0842'}</strong>
+                <span className="detail-key">Identificador</span>
+                <strong className="detail-val">ACME-{user?.id ? String(user.id).padStart(4, '0') : '0000'}</strong>
               </div>
             </div>
           </div>
@@ -96,7 +133,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
                 </span>
                 <div>
                   <strong>Biometria Facial Homologada</strong>
-                  <p>Vetor facial criptografado com verificação antifraude e prova de vida ativa.</p>
+                  <p>Vetor facial criptografado com verificação antifraude e captura ao vivo.</p>
                 </div>
               </div>
 
@@ -106,7 +143,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
                 </span>
                 <div>
                   <strong>Geofencing de Ponto Ativo</strong>
-                  <p>Raio de tolerância: {empresa?.raio_permitido || 150}m da Matriz com cálculo esférico Haversine.</p>
+                  <p>Raio de tolerância: {empresa?.raio_permitido || 150}m da sede com cálculo esférico Haversine.</p>
                 </div>
               </div>
 
@@ -116,7 +153,7 @@ export default function MinhaContaView({ user, onLogout, onNavigate }) {
                 </span>
                 <div>
                   <strong>Portaria MTE 671/2021</strong>
-                  <p>Registro eletrônico REP-P com arquivos fiscais e comprovante digital com hash SHA-256.</p>
+                  <p>Registro eletrônico REP-P com NSR sequencial e comprovante digital HMAC-SHA256.</p>
                 </div>
               </div>
             </div>

@@ -1,54 +1,152 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, CheckCircle2, AlertTriangle, MapPin, Check, Edit3, Hourglass, Calendar, X } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  AlertTriangle,
+  MapPin,
+  Check,
+  Edit3,
+  Hourglass,
+  Calendar,
+  X,
+  Download,
+  Printer,
+  Receipt,
+  ArrowRight,
+} from 'lucide-react';
 import { pontoService, ajusteService } from '../services/api';
+import ComprovanteModal from '../components/ComprovanteModal';
+
+function getCurrentMonthValue() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getMonthBounds(mesStr) {
+  const [year, month] = mesStr.split('-').map(Number);
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    data_inicio: `${mesStr}-01`,
+    data_fim: `${mesStr}-${String(lastDay).padStart(2, '0')}`,
+  };
+}
+
+function formatCompetenciaLabel(mesStr) {
+  const [year, month] = mesStr.split('-').map(Number);
+  const date = new Date(year, month - 1, 1);
+  return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
 
 export default function HistoricoView({ onNavigate }) {
+  const [mesSelecionado, setMesSelecionado] = useState(getCurrentMonthValue);
   const [bancoData, setBancoData] = useState(null);
   const [historico, setHistorico] = useState([]);
+  const [ajustes, setAjustes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
   const [selectedPonto, setSelectedPonto] = useState(null);
   const [showAjusteModal, setShowAjusteModal] = useState(false);
+  const [comprovantePontoId, setComprovantePontoId] = useState(null);
   const [novoHorario, setNovoHorario] = useState('');
   const [motivoAjuste, setMotivoAjuste] = useState('');
+  const [feedbackSuccess, setFeedbackSuccess] = useState('');
+  const [feedbackError, setFeedbackError] = useState('');
+
+  const fetchMesData = useCallback(async (mes) => {
+    const bounds = getMonthBounds(mes);
+    const [bancoRes, histRes, ajustesRes] = await Promise.all([
+      pontoService.getBancoHoras(mes),
+      pontoService.getHistorico({ ...bounds, per_page: 50 }),
+      ajusteService.listar(),
+    ]);
+    setBancoData(bancoRes);
+    setHistorico(histRes.data || []);
+    setAjustes(ajustesRes.data || []);
+  }, []);
 
   useEffect(() => {
-    async function loadData() {
+    let cancelled = false;
+
+    async function load() {
       try {
-        setLoading(true);
-        const [bancoRes, histRes] = await Promise.all([
-          pontoService.getBancoHoras(),
-          pontoService.getHistorico(),
+        const bounds = getMonthBounds(mesSelecionado);
+        const [bancoRes, histRes, ajustesRes] = await Promise.all([
+          pontoService.getBancoHoras(mesSelecionado),
+          pontoService.getHistorico({ ...bounds, per_page: 50 }),
+          ajusteService.listar(),
         ]);
-        setBancoData(bancoRes);
-        setHistorico(histRes.data || []);
+        if (!cancelled) {
+          setBancoData(bancoRes);
+          setHistorico(histRes.data || []);
+          setAjustes(ajustesRes.data || []);
+        }
       } catch (err) {
-        console.error('Erro ao carregar histórico:', err);
+        if (!cancelled) {
+          setFeedbackError(err.response?.data?.detail || 'Erro ao carregar histórico do período.');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
-    loadData();
-  }, []);
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [mesSelecionado]);
+
+  const handleOpenAjusteModal = (item) => {
+    const dt = new Date(item.data_hora);
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const mm = String(dt.getMinutes()).padStart(2, '0');
+    setSelectedPonto(item);
+    setNovoHorario(`${hh}:${mm}`);
+    setMotivoAjuste('');
+    setFeedbackError('');
+    setShowAjusteModal(true);
+  };
 
   const handleSolicitarAjuste = async (e) => {
     e.preventDefault();
     if (!selectedPonto || !novoHorario || !motivoAjuste) return;
 
     try {
-      setLoading(true);
+      setSubmitting(true);
+      setFeedbackError('');
+      const dt = new Date(selectedPonto.data_hora);
+      const dataBase = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       await ajusteService.solicitar({
         ponto_id: selectedPonto.id,
-        novo_horario: novoHorario,
-        motivo: motivoAjuste,
+        novo_horario: `${dataBase} ${novoHorario}:00`,
+        motivo: motivoAjuste.trim(),
       });
-      alert('Solicitação de ajuste enviada ao gestor com sucesso!');
+      setFeedbackSuccess('Solicitação de ajuste enviada ao gestor com sucesso!');
       setShowAjusteModal(false);
       setNovoHorario('');
       setMotivoAjuste('');
+      await fetchMesData(mesSelecionado);
     } catch (err) {
-      alert('Erro: ' + (err.response?.data?.detail || err.message));
+      setFeedbackError(err.response?.data?.detail || err.message || 'Erro ao solicitar ajuste.');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
+    }
+  };
+
+  const handleExportarCsv = async () => {
+    try {
+      setFeedbackError('');
+      const blob = await pontoService.exportarEspelhoCsv(mesSelecionado);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `espelho-ponto-${mesSelecionado}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setFeedbackError(err.response?.data?.detail || 'Não foi possível exportar o espelho CSV.');
     }
   };
 
@@ -61,21 +159,70 @@ export default function HistoricoView({ onNavigate }) {
           <ArrowLeft size={14} />
           <span>Voltar para Início</span>
         </button>
-        <div className="sub-header-titles">
-          <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
-          <h2>Espelho de Ponto & Banco de Horas</h2>
-          <span className="competencia-tag">Competência: Junho / 2026</span>
+        <div className="sub-header-titles-row">
+          <div className="sub-header-titles">
+            <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
+            <h2>Espelho de Ponto & Banco de Horas</h2>
+            <span className="competencia-tag" style={{ textTransform: 'capitalize' }}>
+              Competência: {formatCompetenciaLabel(mesSelecionado)}
+            </span>
+          </div>
+
+          <div className="historico-toolbar">
+            <input
+              type="month"
+              aria-label="Mês de competência"
+              className="month-picker-input"
+              value={mesSelecionado}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setLoading(true);
+                  setMesSelecionado(e.target.value);
+                }
+              }}
+            />
+            <button type="button" className="btn-toolbar-outline" onClick={handleExportarCsv}>
+              <Download size={14} />
+              <span>Exportar CSV</span>
+            </button>
+            <button type="button" className="btn-toolbar-outline" onClick={() => window.print()}>
+              <Printer size={14} />
+              <span>Imprimir</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      {feedbackSuccess && (
+        <div className="alert-success-banner">
+          <CheckCircle2 size={16} />
+          <span>{feedbackSuccess}</span>
+          <button type="button" className="btn-banner-close" onClick={() => setFeedbackSuccess('')}>
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {feedbackError && (
+        <div className="alert-error-box" style={{ marginBottom: 16, justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <span>{feedbackError}</span>
+          </div>
+          <button type="button" className="btn-banner-close" onClick={() => setFeedbackError('')}>
+            Fechar
+          </button>
+        </div>
+      )}
 
       <div className="banco-metric-grid">
         <div className="banco-metric-box highlight">
           <span className="metric-box-label">Saldo do Banco de Horas</span>
-          <div className={`metric-box-value ${banco.saldo_minutos >= 0 ? 'text-positive' : 'text-negative'}`}>
+          <div className={`metric-box-value ${(banco.saldo_minutos ?? 0) >= 0 ? 'text-positive' : 'text-negative'}`}>
             {banco.saldo_formatado || '+00h 00min'}
           </div>
           <span className="metric-box-sub" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            {banco.saldo_minutos >= 0 ? (
+            {(banco.saldo_minutos ?? 0) >= 0 ? (
               <>
                 <CheckCircle2 size={12} color="#059669" />
                 <span>Saldo Positivo Acumulado</span>
@@ -102,7 +249,7 @@ export default function HistoricoView({ onNavigate }) {
           <div className="metric-box-value text-positive">
             +{Math.floor((banco.minutos_extras || 0) / 60)}h {(banco.minutos_extras || 0) % 60}m
           </div>
-          <span className="metric-box-sub">Crédito de horas a 50%</span>
+          <span className="metric-box-sub">Crédito de horas</span>
         </div>
 
         <div className="banco-metric-box">
@@ -110,7 +257,7 @@ export default function HistoricoView({ onNavigate }) {
           <div className="metric-box-value text-alert">
             -{Math.floor((banco.minutos_devidos || 0) / 60)}h {(banco.minutos_devidos || 0) % 60}m
           </div>
-          <span className="metric-box-sub">Atrasos ou saídas antecipadas</span>
+          <span className="metric-box-sub">Atrasos ou jornadas incompletas</span>
         </div>
       </div>
 
@@ -138,9 +285,9 @@ export default function HistoricoView({ onNavigate }) {
                   <tr>
                     <th>Data & Hora</th>
                     <th>Tipo de Registro</th>
-                    <th>Localização / Raio</th>
+                    <th>Localização / Distância</th>
                     <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Ação</th>
+                    <th style={{ textAlign: 'right' }}>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -161,12 +308,16 @@ export default function HistoricoView({ onNavigate }) {
                         {item.status === 'fora_do_raio' ? (
                           <span className="text-alert" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                             <AlertTriangle size={12} />
-                            <span>Fora do Perímetro</span>
+                            <span>
+                              Fora do Perímetro ({item.distancia_calculada != null ? `${item.distancia_calculada}m` : 'além do raio'})
+                            </span>
                           </span>
                         ) : (
                           <span className="text-positive" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                             <MapPin size={12} />
-                            <span>ACME Matriz (Validado)</span>
+                            <span>
+                              {item.distancia_calculada != null ? `${item.distancia_calculada}m da sede` : 'Validado'}
+                            </span>
                           </span>
                         )}
                       </td>
@@ -174,21 +325,30 @@ export default function HistoricoView({ onNavigate }) {
                         <span className={`status-tag ${item.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           {item.status === 'valido' && <><Check size={11} strokeWidth={3} /> Válido</>}
                           {item.status === 'fora_do_raio' && <><AlertTriangle size={11} /> Fora do Raio</>}
+                          {item.status === 'biometria_invalida' && <><AlertTriangle size={11} /> Biometria</>}
                           {item.status === 'ajustado' && <><Edit3 size={11} /> Ajustado</>}
                           {item.status === 'pendente' && <><Hourglass size={11} /> Em Análise</>}
                         </span>
                       </td>
                       <td className="cell-action" style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="btn-action-ajustar"
-                          onClick={() => {
-                            setSelectedPonto(item);
-                            setShowAjusteModal(true);
-                          }}
-                        >
-                          Solicitar Ajuste
-                        </button>
+                        <div className="record-row-actions">
+                          <button
+                            type="button"
+                            className="btn-action-comprovante"
+                            onClick={() => setComprovantePontoId(item.id)}
+                            title="Comprovante Portaria 671"
+                          >
+                            <Receipt size={12} />
+                            <span>Comprovante</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-action-ajustar"
+                            onClick={() => handleOpenAjusteModal(item)}
+                          >
+                            Solicitar Ajuste
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -196,7 +356,6 @@ export default function HistoricoView({ onNavigate }) {
               </table>
             </div>
 
-            {/* Visual em Cards para Mobile */}
             <div className="records-mobile-cards-list">
               {historico.map((item) => (
                 <div key={item.id} className="ponto-record-mobile-card">
@@ -205,6 +364,7 @@ export default function HistoricoView({ onNavigate }) {
                     <span className={`status-tag ${item.status}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       {item.status === 'valido' && <><Check size={11} strokeWidth={3} /> Válido</>}
                       {item.status === 'fora_do_raio' && <><AlertTriangle size={11} /> Fora do Raio</>}
+                      {item.status === 'biometria_invalida' && <><AlertTriangle size={11} /> Biometria</>}
                       {item.status === 'ajustado' && <><Edit3 size={11} /> Ajustado</>}
                       {item.status === 'pendente' && <><Hourglass size={11} /> Pendente</>}
                     </span>
@@ -218,16 +378,23 @@ export default function HistoricoView({ onNavigate }) {
                       </span>
                     </span>
                   </div>
-                  <div className="record-card-bottom">
+                  <div className="record-card-bottom" style={{ display: 'flex', gap: 8 }}>
                     <button
                       type="button"
-                      className="btn-action-ajustar full"
-                      onClick={() => {
-                        setSelectedPonto(item);
-                        setShowAjusteModal(true);
-                      }}
+                      className="btn-action-comprovante"
+                      style={{ flex: 1, justifyContent: 'center' }}
+                      onClick={() => setComprovantePontoId(item.id)}
                     >
-                      Solicitar Ajuste deste Ponto
+                      <Receipt size={12} />
+                      <span>Comprovante</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-action-ajustar"
+                      style={{ flex: 1 }}
+                      onClick={() => handleOpenAjusteModal(item)}
+                    >
+                      Solicitar Ajuste
                     </button>
                   </div>
                 </div>
@@ -237,7 +404,40 @@ export default function HistoricoView({ onNavigate }) {
         )}
       </section>
 
-      {/* Modal de Solicitação de Ajuste */}
+      {ajustes.length > 0 && (
+        <section className="historico-records-card" style={{ marginTop: 20 }}>
+          <div className="records-card-header">
+            <div>
+              <h3>Minhas Solicitações de Ajuste</h3>
+              <p className="records-card-sub">Acompanhe o andamento das correções de horário enviadas ao gestor.</p>
+            </div>
+          </div>
+          <div className="ajustes-list-grid">
+            {ajustes.map((a) => (
+              <div key={a.id} className="ajuste-status-card">
+                <div className="ajuste-status-top">
+                  <strong>{a.ponto?.tipo?.replace('_', ' ')?.toUpperCase() || 'BATIDA'}</strong>
+                  <span className={`status-tag ${a.status}`}>{a.status}</span>
+                </div>
+                <div className="time-comparison-box">
+                  <span className="time-old">
+                    {new Date(a.horario_anterior).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                  <ArrowRight size={13} />
+                  <span className="time-new">
+                    {new Date(a.novo_horario).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+                <p className="ajuste-motivo-text">"{a.motivo}"</p>
+                {a.observacao_decisao && (
+                  <p className="ajuste-decisao-obs">Retorno do gestor: {a.observacao_decisao}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {showAjusteModal && (
         <div className="modal-overlay">
           <div className="modal-dialog">
@@ -272,8 +472,9 @@ export default function HistoricoView({ onNavigate }) {
                   rows={3}
                   value={motivoAjuste}
                   onChange={(e) => setMotivoAjuste(e.target.value)}
-                  placeholder="Ex: Esqueci de bater ao sair para o almoço..."
+                  placeholder="Ex: Esqueci de bater ao sair para o almoço (mínimo 5 caracteres)..."
                   className="form-textarea"
+                  minLength={5}
                   required
                 />
               </div>
@@ -281,13 +482,20 @@ export default function HistoricoView({ onNavigate }) {
                 <button type="button" className="btn-secondary" onClick={() => setShowAjusteModal(false)}>
                   Cancelar
                 </button>
-                <button type="submit" className="btn-primary" disabled={loading}>
-                  {loading ? 'Enviando...' : 'Enviar Solicitação ao Gestor'}
+                <button type="submit" className="btn-primary" disabled={submitting}>
+                  {submitting ? 'Enviando...' : 'Enviar Solicitação ao Gestor'}
                 </button>
               </div>
             </form>
           </div>
         </div>
+      )}
+
+      {comprovantePontoId && (
+        <ComprovanteModal
+          pontoId={comprovantePontoId}
+          onClose={() => setComprovantePontoId(null)}
+        />
       )}
     </div>
   );
