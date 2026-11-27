@@ -4,13 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AjustePonto;
+use App\Models\BiometriaFacial;
+use App\Models\Empresa;
 use App\Models\Funcionario;
 use App\Models\Justificativa;
 use App\Models\Ponto;
+use App\Models\User;
 use App\Services\BancoHorasService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class GestorController extends Controller
 {
@@ -24,20 +29,21 @@ class GestorController extends Controller
     public function dashboard(Request $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isGestor()) {
-            return response()->json(['detail' => 'Acesso restrito a gestores e RH.'], 403);
-        }
+        $empresaId = $this->resolveEmpresaId($user);
 
-        $gestor = $user->gestor;
-        $empresaId = $gestor?->empresa_id;
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
 
         $totalFuncionarios = Funcionario::where('empresa_id', $empresaId)->count();
 
-        $pontosHoje = Ponto::whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
-            ->whereDate('data_hora', Carbon::today())
-            ->get();
+        $hojeInicio = Carbon::today()->startOfDay();
+        $hojeFim = Carbon::today()->endOfDay();
 
-        $funcionariosComPontoHoje = $pontosHoje->pluck('funcionario_id')->unique()->count();
+        $funcionariosComPontoHoje = Ponto::whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
+            ->whereBetween('data_hora', [$hojeInicio, $hojeFim])
+            ->distinct('funcionario_id')
+            ->count('funcionario_id');
 
         $justificativasPendentes = Justificativa::whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
             ->where('status', 'pendente')
@@ -47,6 +53,8 @@ class GestorController extends Controller
             ->where('status', 'pendente')
             ->count();
 
+        $empresa = Empresa::find($empresaId);
+
         return response()->json([
             'resumo' => [
                 'total_equipe' => $totalFuncionarios,
@@ -55,7 +63,8 @@ class GestorController extends Controller
                 'justificativas_pendentes' => $justificativasPendentes,
                 'ajustes_pendentes' => $ajustesPendentes,
             ],
-            'departamento' => $gestor?->departamento ?? 'Geral',
+            'departamento' => $user->gestor?->departamento ?? 'Administração Geral',
+            'empresa' => $empresa,
         ], 200);
     }
 
@@ -64,11 +73,15 @@ class GestorController extends Controller
      */
     public function justificativas(Request $request): JsonResponse
     {
-        $gestor = $request->user()->gestor;
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
         $status = $request->query('status', 'pendente');
 
         $query = Justificativa::with(['funcionario.user', 'ponto'])
-            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $gestor?->empresa_id));
+            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId));
 
         if ($status !== 'todas') {
             $query->where('status', $status);
@@ -89,28 +102,45 @@ class GestorController extends Controller
             'observacao_gestor' => 'nullable|string|max:500',
         ]);
 
-        $gestor = $request->user()->gestor;
+        $user = $request->user();
+        $empresaId = $this->resolveEmpresaId($user);
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
 
-        $justificativa = Justificativa::with('ponto')
-            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $gestor?->empresa_id))
+        $justificativa = Justificativa::with(['ponto', 'funcionario'])
+            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
             ->findOrFail($id);
 
-        $justificativa->update([
-            'gestor_id' => $gestor->id,
-            'status' => $validated['status'],
-            'decidido_em' => Carbon::now(),
-            'observacao_gestor' => $validated['observacao_gestor'] ?? null,
-        ]);
-
-        // Se aprovada e associada a um ponto fora do raio, altera status do ponto para ajustado/valido
-        if ($validated['status'] === 'aprovada' && $justificativa->ponto) {
-            $justificativa->ponto->update(['status' => 'ajustado']);
-            $this->bancoHorasService->sincronizarBancoHoras($justificativa->funcionario, Carbon::parse($justificativa->ponto->data_hora));
+        if ($justificativa->status !== 'pendente') {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/conflict',
+                'title' => 'Justificativa já analisada',
+                'status' => 409,
+                'detail' => "Esta justificativa já foi marcada como '{$justificativa->status}'.",
+            ], 409);
         }
+
+        DB::transaction(function () use ($justificativa, $user, $validated) {
+            $justificativa->update([
+                'gestor_id' => $user->gestor?->id,
+                'status' => $validated['status'],
+                'decidido_em' => Carbon::now(),
+                'observacao_gestor' => $validated['observacao_gestor'] ?? null,
+            ]);
+
+            if ($validated['status'] === 'aprovada' && $justificativa->ponto) {
+                $justificativa->ponto->update(['status' => 'ajustado']);
+                $this->bancoHorasService->sincronizarBancoHoras(
+                    $justificativa->funcionario,
+                    Carbon::parse($justificativa->ponto->data_hora)
+                );
+            }
+        });
 
         return response()->json([
             'message' => "Justificativa {$validated['status']} com sucesso.",
-            'justificativa' => $justificativa,
+            'justificativa' => $justificativa->fresh(['funcionario.user', 'ponto']),
         ], 200);
     }
 
@@ -119,11 +149,15 @@ class GestorController extends Controller
      */
     public function ajustes(Request $request): JsonResponse
     {
-        $gestor = $request->user()->gestor;
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
         $status = $request->query('status', 'pendente');
 
         $query = AjustePonto::with(['solicitante.user', 'ponto'])
-            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $gestor?->empresa_id));
+            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $empresaId));
 
         if ($status !== 'todas') {
             $query->where('status', $status);
@@ -144,46 +178,309 @@ class GestorController extends Controller
             'observacao_decisao' => 'nullable|string|max:255',
         ]);
 
-        $gestor = $request->user()->gestor;
+        $user = $request->user();
+        $empresaId = $this->resolveEmpresaId($user);
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
 
-        $ajuste = AjustePonto::with('ponto')
-            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $gestor?->empresa_id))
+        $ajuste = AjustePonto::with(['ponto', 'solicitante'])
+            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $empresaId))
             ->findOrFail($id);
 
-        $ajuste->update([
-            'gestor_id' => $gestor->id,
-            'status' => $validated['status'],
-            'decidido_em' => Carbon::now(),
-            'observacao_decisao' => $validated['observacao_decisao'] ?? null,
-        ]);
-
-        if ($validated['status'] === 'aprovada' && $ajuste->ponto) {
-            $ajuste->ponto->update([
-                'data_hora' => $ajuste->novo_horario,
-                'status' => 'ajustado',
-            ]);
-            $this->bancoHorasService->sincronizarBancoHoras($ajuste->solicitante, Carbon::parse($ajuste->novo_horario));
+        if ($ajuste->status !== 'pendente') {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/conflict',
+                'title' => 'Ajuste já analisado',
+                'status' => 409,
+                'detail' => "Esta solicitação de ajuste já foi marcada como '{$ajuste->status}'.",
+            ], 409);
         }
+
+        DB::transaction(function () use ($ajuste, $user, $validated) {
+            $ajuste->update([
+                'gestor_id' => $user->gestor?->id,
+                'status' => $validated['status'],
+                'decidido_em' => Carbon::now(),
+                'observacao_decisao' => $validated['observacao_decisao'] ?? null,
+            ]);
+
+            if ($validated['status'] === 'aprovada' && $ajuste->ponto) {
+                $dataAnterior = Carbon::parse($ajuste->horario_anterior);
+                $dataNova = Carbon::parse($ajuste->novo_horario);
+
+                $ajuste->ponto->update([
+                    'data_hora' => $ajuste->novo_horario,
+                    'status' => 'ajustado',
+                ]);
+
+                $this->bancoHorasService->sincronizarBancoHoras($ajuste->solicitante, $dataNova);
+                if ($dataAnterior->format('Y-m') !== $dataNova->format('Y-m')) {
+                    $this->bancoHorasService->sincronizarBancoHoras($ajuste->solicitante, $dataAnterior);
+                }
+            }
+        });
 
         return response()->json([
             'message' => "Ajuste de ponto {$validated['status']} com sucesso.",
-            'ajuste' => $ajuste,
+            'ajuste' => $ajuste->fresh(['solicitante.user', 'ponto']),
         ], 200);
     }
 
     /**
-     * Lista os funcionários da empresa e seu status atual.
+     * Lista os funcionários da empresa com contagem de pontos de hoje e banco de horas do mês.
      */
     public function funcionarios(Request $request): JsonResponse
     {
-        $gestor = $request->user()->gestor;
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
 
-        $funcionarios = Funcionario::with(['user', 'bancoHoras' => function ($q) {
-            $q->where('mes_referencia', Carbon::now()->startOfMonth()->toDateString());
-        }])
-            ->where('empresa_id', $gestor?->empresa_id)
+        $hojeInicio = Carbon::today()->startOfDay();
+        $hojeFim = Carbon::today()->endOfDay();
+
+        $funcionarios = Funcionario::with([
+            'user',
+            'empresa',
+            'bancoHoras' => function ($q) {
+                $q->where('mes_referencia', Carbon::now()->startOfMonth()->toDateString());
+            },
+        ])
+            ->withCount([
+                'pontos as pontos_hoje_count' => fn ($q) => $q->whereBetween('data_hora', [$hojeInicio, $hojeFim]),
+            ])
+            ->where('empresa_id', $empresaId)
+            ->orderBy('id', 'asc')
             ->get();
 
         return response()->json($funcionarios, 200);
+    }
+
+    /**
+     * Cadastra um novo funcionário na empresa do gestor.
+     */
+    public function criarFuncionario(Request $request): JsonResponse
+    {
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6|max:100',
+            'cargo' => 'required|string|max:100',
+            'carga_horaria_diaria' => 'required|integer|min:60|max:720',
+            'data_admissao' => 'required|date',
+        ]);
+
+        $funcionario = DB::transaction(function () use ($validated, $empresaId) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => mb_strtolower(trim($validated['email'])),
+                'password' => Hash::make($validated['password']),
+                'role' => 'funcionario',
+                'ativo' => true,
+            ]);
+
+            $novoFunc = Funcionario::create([
+                'user_id' => $user->id,
+                'empresa_id' => $empresaId,
+                'cargo' => $validated['cargo'],
+                'carga_horaria_diaria' => $validated['carga_horaria_diaria'],
+                'data_admissao' => $validated['data_admissao'],
+            ]);
+
+            BiometriaFacial::create([
+                'funcionario_id' => $novoFunc->id,
+                'foto_referencia_url' => '',
+                'face_descriptor' => array_fill(0, 16, 0.05),
+                'modelo_ia' => 'face-api.js',
+                'ativo' => true,
+            ]);
+
+            return $novoFunc->load(['user', 'empresa']);
+        });
+
+        return response()->json([
+            'message' => 'Colaborador cadastrado com sucesso.',
+            'funcionario' => $funcionario,
+        ], 201);
+    }
+
+    /**
+     * Atualiza dados cadastrais, carga horária ou status ativo de um colaborador.
+     */
+    public function atualizarFuncionario(Request $request, int $id): JsonResponse
+    {
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
+        $funcionario = Funcionario::with('user')
+            ->where('empresa_id', $empresaId)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:120',
+            'cargo' => 'sometimes|required|string|max:100',
+            'carga_horaria_diaria' => 'sometimes|required|integer|min:60|max:720',
+            'ativo' => 'sometimes|boolean',
+            'data_desligamento' => 'nullable|date',
+        ]);
+
+        DB::transaction(function () use ($funcionario, $validated) {
+            $userUpdates = [];
+            if (array_key_exists('name', $validated)) {
+                $userUpdates['name'] = $validated['name'];
+            }
+            if (array_key_exists('ativo', $validated)) {
+                $userUpdates['ativo'] = $validated['ativo'];
+            }
+            if (!empty($userUpdates)) {
+                $funcionario->user->update($userUpdates);
+            }
+
+            $funcUpdates = array_intersect_key($validated, array_flip([
+                'cargo',
+                'carga_horaria_diaria',
+                'data_desligamento',
+            ]));
+            if (!empty($funcUpdates)) {
+                $funcionario->update($funcUpdates);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Dados do colaborador atualizados com sucesso.',
+            'funcionario' => $funcionario->fresh(['user', 'empresa']),
+        ], 200);
+    }
+
+    /**
+     * Consulta o espelho de ponto e banco de horas de um colaborador específico.
+     */
+    public function espelhoFuncionario(Request $request, int $id): JsonResponse
+    {
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
+        $funcionario = Funcionario::with('user')
+            ->where('empresa_id', $empresaId)
+            ->findOrFail($id);
+
+        $mes = $request->query('mes')
+            ? Carbon::parse($request->query('mes'))->startOfMonth()
+            : Carbon::now()->startOfMonth();
+
+        $banco = $this->bancoHorasService->sincronizarBancoHoras($funcionario, $mes);
+
+        $pontos = Ponto::where('funcionario_id', $funcionario->id)
+            ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
+            ->orderBy('data_hora', 'asc')
+            ->get()
+            ->groupBy(fn ($p) => Carbon::parse($p->data_hora)->toDateString());
+
+        $espelho = [];
+        foreach ($pontos as $data => $registros) {
+            $minutos = $this->bancoHorasService->calcularMinutosTrabalhados($registros);
+            $espelho[] = [
+                'data' => $data,
+                'dia_semana' => Carbon::parse($data)->translatedFormat('l'),
+                'minutos_trabalhados' => $minutos,
+                'horas_formatadas' => $this->bancoHorasService->formatarMinutos($minutos),
+                'registros' => $registros,
+            ];
+        }
+
+        return response()->json([
+            'funcionario' => [
+                'id' => $funcionario->id,
+                'nome' => $funcionario->user->name,
+                'email' => $funcionario->user->email,
+                'cargo' => $funcionario->cargo,
+                'carga_horaria_diaria' => $funcionario->carga_horaria_diaria,
+            ],
+            'mes_referencia' => $mes->format('Y-m'),
+            'banco_horas' => [
+                'minutos_trabalhados' => $banco->minutos_trabalhados,
+                'minutos_extras' => $banco->minutos_extras,
+                'minutos_devidos' => $banco->minutos_devidos,
+                'saldo_minutos' => $banco->saldo_minutos,
+                'saldo_formatado' => $this->bancoHorasService->formatarMinutos($banco->saldo_minutos, true),
+                'fechado' => $banco->fechado,
+            ],
+            'espelho_ponto' => $espelho,
+        ], 200);
+    }
+
+    /**
+     * Retorna os dados e parâmetros de geofencing da empresa gerenciada.
+     */
+    public function obterEmpresa(Request $request): JsonResponse
+    {
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
+        $empresa = Empresa::findOrFail($empresaId);
+
+        return response()->json(['empresa' => $empresa], 200);
+    }
+
+    /**
+     * Atualiza nome, endereço, coordenadas e raio de tolerância da empresa.
+     */
+    public function atualizarEmpresa(Request $request): JsonResponse
+    {
+        $empresaId = $this->resolveEmpresaId($request->user());
+        if (!$empresaId) {
+            return $this->empresaNaoLocalizada();
+        }
+
+        $validated = $request->validate([
+            'nome' => 'sometimes|required|string|max:150',
+            'local_trabalho' => 'sometimes|required|string|max:255',
+            'latitude' => 'sometimes|required|numeric|between:-90,90',
+            'longitude' => 'sometimes|required|numeric|between:-180,180',
+            'raio_permitido' => 'sometimes|required|integer|min:20|max:5000',
+        ]);
+
+        $empresa = Empresa::findOrFail($empresaId);
+        $empresa->update($validated);
+
+        return response()->json([
+            'message' => 'Configurações da empresa e geofencing atualizadas com sucesso.',
+            'empresa' => $empresa->fresh(),
+        ], 200);
+    }
+
+    private function resolveEmpresaId(User $user): ?int
+    {
+        if ($user->gestor?->empresa_id) {
+            return $user->gestor->empresa_id;
+        }
+
+        if ($user->role === 'admin') {
+            return Empresa::value('id');
+        }
+
+        return null;
+    }
+
+    private function empresaNaoLocalizada(): JsonResponse
+    {
+        return response()->json([
+            'type' => 'https://api.pontoazul.local/errors/not-found',
+            'title' => 'Empresa não localizada',
+            'status' => 404,
+            'detail' => 'Nenhuma empresa vinculada ao gestor autenticado.',
+        ], 404);
     }
 }

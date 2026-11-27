@@ -24,8 +24,8 @@ class BancoHorasService
         $fimIntervalo = null;
 
         foreach ($pontos as $p) {
-            if ($p->status === 'biometria_invalida') {
-                continue; // Pontos inválidos não entram no cálculo
+            if (!in_array($p->status, ['valido', 'ajustado'], true)) {
+                continue; // Apenas batidas válidas ou ajustadas entram no cálculo
             }
 
             switch ($p->tipo) {
@@ -106,5 +106,20 @@ class BancoHorasService
         ]);
 
         return $banco;
+    }
+
+    /**
+     * Formata uma quantidade de minutos em HHh MMmin (opcionalmente com sinal).
+     */
+    public function formatarMinutos(int $minutos, bool $comSinal = false): string
+    {
+        $prefixo = '';
+        if ($comSinal) {
+            $prefixo = $minutos < 0 ? '-' : '+';
+        }
+
+        $absMinutos = abs($minutos);
+
+        return sprintf('%s%02dh %02dmin', $prefixo, intdiv($absMinutos, 60), $absMinutos % 60);
     }
 }
