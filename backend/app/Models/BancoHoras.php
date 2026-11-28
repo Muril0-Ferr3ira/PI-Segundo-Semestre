@@ -12,8 +12,12 @@ class BancoHoras extends Model
 
     protected $table = 'banco_horas';
 
+    protected $primaryKey = 'id_banco_horas';
+
+    public $timestamps = false;
+
     protected $fillable = [
-        'funcionario_id',
+        'id_funcionario',
         'mes_referencia',
         'minutos_trabalhados',
         'minutos_extras',
@@ -21,6 +25,8 @@ class BancoHoras extends Model
         'saldo_minutos',
         'fechado',
     ];
+
+    protected $appends = ['id'];
 
     protected $casts = [
         'mes_referencia' => 'date',
@@ -31,8 +37,13 @@ class BancoHoras extends Model
         'fechado' => 'boolean',
     ];
 
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_banco_horas'] ?? null;
+    }
+
     public function funcionario(): BelongsTo
     {
-        return $this->belongsTo(Funcionario::class);
+        return $this->belongsTo(Funcionario::class, 'id_funcionario', 'id_funcionario');
     }
 }

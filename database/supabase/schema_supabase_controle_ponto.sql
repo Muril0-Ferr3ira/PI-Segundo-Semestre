@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     email         VARCHAR(150) NOT NULL,
     nome          VARCHAR(120) NOT NULL,
     senha         VARCHAR(255) NOT NULL,
+    role          VARCHAR(20) NOT NULL DEFAULT 'funcionario',
     ativo         BOOLEAN NOT NULL DEFAULT TRUE,
     data_cadastro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_usuario_email UNIQUE (email)
@@ -96,6 +97,7 @@ CREATE TABLE IF NOT EXISTS gestor (
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS ponto (
     id_ponto            INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nsr                 BIGINT NULL,
     id_funcionario      INT NOT NULL,
     tipo                tipo_ponto NOT NULL,
     data_hora           TIMESTAMPTZ NOT NULL,
@@ -107,6 +109,8 @@ CREATE TABLE IF NOT EXISTS ponto (
     score_biometria     NUMERIC(5,4) NULL,  -- Distância euclidiana com a referência cadastrada (menor = mais parecido)
     biometria_validada  BOOLEAN NOT NULL DEFAULT FALSE, -- Flag indicando se a face foi reconhecida com sucesso
     status              status_ponto NOT NULL DEFAULT 'pendente',
+    hash_comprovante    VARCHAR(64) NULL,
+    CONSTRAINT uq_ponto_nsr UNIQUE (nsr),
     CONSTRAINT uq_ponto_funcionario_par UNIQUE (id_ponto, id_funcionario),
     CONSTRAINT fk_ponto_funcionario FOREIGN KEY (id_funcionario)
         REFERENCES funcionario (id_funcionario)
@@ -152,6 +156,7 @@ CREATE TABLE IF NOT EXISTS justificativa (
     status           status_aprovacao NOT NULL DEFAULT 'pendente',
     data_envio       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     decidido_em      TIMESTAMPTZ NULL,
+    observacao_gestor TEXT NULL,
     CONSTRAINT uq_justificativa_ponto UNIQUE (id_ponto),
     CONSTRAINT fk_justificativa_funcionario FOREIGN KEY (id_funcionario)
         REFERENCES funcionario (id_funcionario)
@@ -249,10 +254,9 @@ BEGIN
         
         NEW.distancia_calculada := distancia;
         
-        -- Atualiza automaticamente o status baseado no raio permitido e biometria
         IF distancia > emp_raio THEN
             NEW.status := 'fora_do_raio';
-        ELSIF NEW.score_biometria IS NOT NULL AND NEW.biometria_validada = FALSE THEN
+        ELSIF NEW.biometria_validada = FALSE THEN
             NEW.status := 'biometria_invalida';
         ELSE
             NEW.status := 'valido';
@@ -352,3 +356,33 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql STABLE;
+
+-- ============================================================================
+-- 13. TABELA DE TOKENS SANCTUM E ROW LEVEL SECURITY (RLS)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS personal_access_tokens (
+    id BIGSERIAL PRIMARY KEY,
+    tokenable_type VARCHAR(255) NOT NULL,
+    tokenable_id BIGINT NOT NULL,
+    name TEXT NOT NULL,
+    token VARCHAR(64) NOT NULL UNIQUE,
+    abilities TEXT NULL,
+    last_used_at TIMESTAMPTZ NULL,
+    expires_at TIMESTAMPTZ NULL,
+    created_at TIMESTAMPTZ NULL,
+    updated_at TIMESTAMPTZ NULL
+);
+
+CREATE INDEX IF NOT EXISTS personal_access_tokens_tokenable_idx
+    ON personal_access_tokens (tokenable_type, tokenable_id);
+
+ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE empresa ENABLE ROW LEVEL SECURITY;
+ALTER TABLE funcionario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gestor ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ponto ENABLE ROW LEVEL SECURITY;
+ALTER TABLE banco_horas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE justificativa ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ajuste_ponto ENABLE ROW LEVEL SECURITY;
+ALTER TABLE biometria_facial ENABLE ROW LEVEL SECURITY;
+ALTER TABLE personal_access_tokens ENABLE ROW LEVEL SECURITY;

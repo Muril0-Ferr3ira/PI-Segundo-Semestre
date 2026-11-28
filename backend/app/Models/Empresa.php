@@ -10,7 +10,11 @@ class Empresa extends Model
 {
     use HasFactory;
 
-    protected $table = 'empresas';
+    protected $table = 'empresa';
+
+    protected $primaryKey = 'id_empresa';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'nome',
@@ -21,19 +25,26 @@ class Empresa extends Model
         'raio_permitido',
     ];
 
+    protected $appends = ['id'];
+
     protected $casts = [
         'latitude' => 'float',
         'longitude' => 'float',
         'raio_permitido' => 'integer',
     ];
 
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_empresa'] ?? null;
+    }
+
     public function funcionarios(): HasMany
     {
-        return $this->hasMany(Funcionario::class);
+        return $this->hasMany(Funcionario::class, 'id_empresa', 'id_empresa');
     }
 
     public function gestores(): HasMany
     {
-        return $this->hasMany(Gestor::class);
+        return $this->hasMany(Gestor::class, 'id_empresa', 'id_empresa');
     }
 }

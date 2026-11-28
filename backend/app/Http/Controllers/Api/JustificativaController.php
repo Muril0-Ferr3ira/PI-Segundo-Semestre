@@ -17,7 +17,7 @@ class JustificativaController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'ponto_id' => 'nullable|exists:pontos,id',
+            'ponto_id' => 'nullable|exists:ponto,id_ponto',
             'tipo' => 'required|string|max:50',
             'descricao' => 'required|string|min:10|max:1000',
             'anexo' => 'nullable|string|max:255',
@@ -36,8 +36,8 @@ class JustificativaController extends Controller
 
         $pontoId = $validated['ponto_id'] ?? null;
         if ($pontoId !== null) {
-            $ponto = Ponto::where('id', $pontoId)
-                ->where('funcionario_id', $funcionario->id)
+            $ponto = Ponto::where('id_ponto', $pontoId)
+                ->where('id_funcionario', $funcionario->id_funcionario)
                 ->first();
 
             if (!$ponto) {
@@ -49,7 +49,7 @@ class JustificativaController extends Controller
                 ], 403);
             }
 
-            if (Justificativa::where('ponto_id', $pontoId)->exists()) {
+            if (Justificativa::where('id_ponto', $pontoId)->exists()) {
                 return response()->json([
                     'type' => 'https://api.pontoazul.local/errors/conflict',
                     'title' => 'Justificativa duplicada',
@@ -60,8 +60,8 @@ class JustificativaController extends Controller
         }
 
         $justificativa = Justificativa::create([
-            'funcionario_id' => $funcionario->id,
-            'ponto_id' => $pontoId,
+            'id_funcionario' => $funcionario->id_funcionario,
+            'id_ponto' => $pontoId,
             'tipo' => $validated['tipo'],
             'descricao' => $validated['descricao'],
             'anexo' => $validated['anexo'] ?? null,
@@ -92,7 +92,7 @@ class JustificativaController extends Controller
         }
 
         $justificativas = Justificativa::with('ponto')
-            ->where('funcionario_id', $funcionario->id)
+            ->where('id_funcionario', $funcionario->id_funcionario)
             ->orderBy('data_envio', 'desc')
             ->paginate(15);
 
