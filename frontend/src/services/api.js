@@ -87,12 +87,12 @@ export const pontoService = {
     const res = await api.get(`/pontos/${id}/comprovante`);
     return res.data;
   },
-  getBancoHoras: async (mes = null) => {
-    const res = await api.get('/banco-horas', { params: mes ? { mes } : {} });
+  getEspelho: async (mes = null) => {
+    const res = await api.get('/pontos/espelho', { params: mes ? { mes } : {} });
     return res.data;
   },
   exportarEspelhoCsv: async (mes = null) => {
-    const res = await api.get('/banco-horas/exportar', {
+    const res = await api.get('/pontos/exportar', {
       params: mes ? { mes } : {},
       responseType: 'blob',
     });

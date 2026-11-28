@@ -587,50 +587,46 @@ export default function GestorDashboardView({ user, onLogout }) {
                       <p>Nenhum colaborador cadastrado.</p>
                     </div>
                   ) : (
-                    funcionarios.map((f) => {
-                      const saldoMin = f.banco_horas?.[0]?.saldo_minutos ?? 0;
-                      const saldoFmt = `${saldoMin < 0 ? '-' : '+'}${Math.floor(Math.abs(saldoMin) / 60)}h ${Math.abs(saldoMin) % 60}m`;
-                      return (
-                        <div key={f.id} className="team-member-card expanded">
-                          <div className="team-member-top">
-                            <div className="member-avatar">
-                              {f.user?.name?.charAt(0) || 'F'}
-                            </div>
-                            <div className="member-meta">
-                              <strong>{f.user?.name}</strong>
-                              <span>{f.cargo}</span>
-                              <span className="member-company">
-                                {f.carga_horaria_diaria / 60}h/dia · {f.pontos_hoje_count ?? 0} batidas hoje · Saldo {saldoFmt}
-                              </span>
-                            </div>
-                            <div className="member-status">
-                              <span className={f.user?.ativo ? 'badge-active' : 'badge-inactive'}>
-                                ● {f.user?.ativo ? 'Ativo' : 'Inativo'}
-                              </span>
-                            </div>
+                    funcionarios.map((f) => (
+                      <div key={f.id} className="team-member-card expanded">
+                        <div className="team-member-top">
+                          <div className="member-avatar">
+                            {f.user?.name?.charAt(0) || 'F'}
                           </div>
-                          <div className="team-member-actions">
-                            <button
-                              type="button"
-                              className="btn-toolbar-outline"
-                              onClick={() => handleVerEspelho(f)}
-                              disabled={espelhoLoading}
-                            >
-                              <Eye size={13} />
-                              <span>Ver Espelho</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-toolbar-outline"
-                              onClick={() => openEditarColaborador(f)}
-                            >
-                              <Edit3 size={13} />
-                              <span>Editar</span>
-                            </button>
+                          <div className="member-meta">
+                            <strong>{f.user?.name}</strong>
+                            <span>{f.cargo}</span>
+                            <span className="member-company">
+                              {f.carga_horaria_diaria / 60}h/dia · {f.pontos_hoje_count ?? 0} batidas hoje
+                            </span>
+                          </div>
+                          <div className="member-status">
+                            <span className={f.user?.ativo ? 'badge-active' : 'badge-inactive'}>
+                              ● {f.user?.ativo ? 'Ativo' : 'Inativo'}
+                            </span>
                           </div>
                         </div>
-                      );
-                    })
+                        <div className="team-member-actions">
+                          <button
+                            type="button"
+                            className="btn-toolbar-outline"
+                            onClick={() => handleVerEspelho(f)}
+                            disabled={espelhoLoading}
+                          >
+                            <Eye size={13} />
+                            <span>Ver Espelho</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-toolbar-outline"
+                            onClick={() => openEditarColaborador(f)}
+                          >
+                            <Edit3 size={13} />
+                            <span>Editar</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
               </div>
@@ -837,8 +833,8 @@ export default function GestorDashboardView({ user, onLogout }) {
                   <strong>{espelhoModalData.mes_referencia}</strong>
                 </div>
                 <div>
-                  <span>Saldo do Mês</span>
-                  <strong>{espelhoModalData.banco_horas?.saldo_formatado}</strong>
+                  <span>Total Trabalhado</span>
+                  <strong>{espelhoModalData.resumo?.horas_formatadas || '00h 00min'}</strong>
                 </div>
               </div>
               {espelhoModalData.espelho_ponto?.length === 0 ? (

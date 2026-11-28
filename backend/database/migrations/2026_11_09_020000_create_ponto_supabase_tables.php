@@ -70,23 +70,6 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('banco_horas')) {
-            Schema::create('banco_horas', function (Blueprint $table) {
-                $table->id('id_banco_horas');
-                $table->unsignedBigInteger('id_funcionario');
-                $table->date('mes_referencia');
-                $table->integer('minutos_trabalhados')->default(0);
-                $table->integer('minutos_extras')->default(0);
-                $table->integer('minutos_devidos')->default(0);
-                $table->integer('saldo_minutos')->default(0);
-                $table->boolean('fechado')->default(false);
-
-                $table->foreign('id_funcionario')->references('id_funcionario')->on('funcionario')->cascadeOnDelete();
-                $table->unique(['id_funcionario', 'mes_referencia']);
-                $table->index('mes_referencia');
-            });
-        }
-
         if (!Schema::hasTable('justificativa')) {
             Schema::create('justificativa', function (Blueprint $table) {
                 $table->id('id_justificativa');
@@ -152,7 +135,6 @@ return new class extends Migration
         Schema::dropIfExists('biometria_facial');
         Schema::dropIfExists('ajuste_ponto');
         Schema::dropIfExists('justificativa');
-        Schema::dropIfExists('banco_horas');
         Schema::dropIfExists('ponto');
         Schema::dropIfExists('gestor');
         Schema::dropIfExists('funcionario');

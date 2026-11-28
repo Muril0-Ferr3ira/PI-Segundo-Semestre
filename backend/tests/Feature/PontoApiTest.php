@@ -185,14 +185,24 @@ class PontoApiTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_exportacao_csv_espelho_ponto_retorna_csv_valido(): void
+    public function test_espelho_e_exportacao_csv_retornam_dados_validos(): void
     {
         $marina = User::where('email', 'marina@acme.com.br')->firstOrFail();
         $token = $marina->createToken('t1')->plainTextToken;
 
         $mes = Carbon::today()->format('Y-m');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/v1/pontos/espelho?mes={$mes}")
+            ->assertStatus(200)
+            ->assertJsonStructure([
+                'mes_referencia',
+                'resumo' => ['total_registros', 'dias_trabalhados', 'minutos_trabalhados', 'horas_formatadas'],
+                'espelho_ponto',
+            ]);
+
         $response = $this->withHeader('Authorization', "Bearer {$token}")
-            ->get("/api/v1/banco-horas/exportar?mes={$mes}");
+            ->get("/api/v1/pontos/exportar?mes={$mes}");
 
         $response->assertStatus(200);
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));

@@ -3,10 +3,10 @@
 namespace Tests\Unit;
 
 use App\Models\Ponto;
-use App\Services\BancoHorasService;
 use App\Services\BiometriaService;
 use App\Services\ComprovanteService;
 use App\Services\GeolocationService;
+use App\Services\JornadaService;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -47,9 +47,9 @@ class ServicesTest extends TestCase
         $this->assertNull($resIncompativel['score']);
     }
 
-    public function test_banco_horas_service_ignora_pontos_fora_do_raio_e_calcula_jornada(): void
+    public function test_jornada_service_ignora_pontos_fora_do_raio_e_calcula_jornada(): void
     {
-        $service = new BancoHorasService();
+        $service = new JornadaService();
         $dia = Carbon::today();
 
         $pontos = collect([
@@ -70,8 +70,8 @@ class ServicesTest extends TestCase
         ]);
 
         $this->assertEquals(495, $service->calcularMinutosTrabalhados($pontosTodosValidos));
-        $this->assertEquals('+08h 15min', $service->formatarMinutos(495, true));
-        $this->assertEquals('-00h 30min', $service->formatarMinutos(-30, true));
+        $this->assertEquals('08h 15min', $service->formatarMinutos(495));
+        $this->assertEquals('00h 30min', $service->formatarMinutos(30));
     }
 
     public function test_comprovante_service_gera_hash_sha256_deterministico(): void

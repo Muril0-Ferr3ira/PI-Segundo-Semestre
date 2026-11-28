@@ -8,7 +8,6 @@ use App\Models\Funcionario;
 use App\Models\Gestor;
 use App\Models\Ponto;
 use App\Models\User;
-use App\Services\BancoHorasService;
 use App\Services\ComprovanteService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -128,7 +127,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $comprovanteService = app(ComprovanteService::class);
-        $bancoHorasService = app(BancoHorasService::class);
 
         $seedPonto = function (
             int $funcionarioId,
@@ -184,9 +182,5 @@ class DatabaseSeeder extends Seeder
         $hoje = Carbon::today();
         $seedPonto($funcMarina->id_funcionario, 'entrada', $hoje->copy()->setHour(8)->setMinute(2)->setSecond(0), -23.55051000, -46.63330000, 12.5, 0.084);
         $seedPonto($funcMarina->id_funcionario, 'inicio_intervalo', $hoje->copy()->setHour(12)->setMinute(5)->setSecond(0), -23.55051500, -46.63330500, 15.0, 0.091);
-
-        // 8. Banco de Horas do Mês sincronizado dinamicamente
-        $bancoHorasService->sincronizarBancoHoras($funcMarina, Carbon::today());
-        $bancoHorasService->sincronizarBancoHoras($funcJoao, Carbon::today());
     }
 }
