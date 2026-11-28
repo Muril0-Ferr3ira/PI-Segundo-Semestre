@@ -54,7 +54,7 @@ class GestorApiTest extends TestCase
 
         $pontoFora = Ponto::create([
             'nsr' => 999,
-            'funcionario_id' => $marina->funcionario->id,
+            'id_funcionario' => $marina->funcionario->id_funcionario,
             'tipo' => 'fim_intervalo',
             'data_hora' => Carbon::today()->setHour(13)->setMinute(0),
             'registrado_em' => Carbon::today()->setHour(13)->setMinute(0),
@@ -68,17 +68,16 @@ class GestorApiTest extends TestCase
         ]);
 
         $justificativa = Justificativa::create([
-            'funcionario_id' => $marina->funcionario->id,
-            'ponto_id' => $pontoFora->id,
+            'id_funcionario' => $marina->funcionario->id_funcionario,
+            'id_ponto' => $pontoFora->id_ponto,
             'tipo' => 'Visita externa a cliente',
             'descricao' => 'Reunião externa com cliente corporativo na região sul.',
             'status' => 'pendente',
             'data_envio' => Carbon::now(),
         ]);
 
-        // Aprovação altera ponto para ajustado
         $this->withHeader('Authorization', "Bearer {$tokenGestor}")
-            ->patchJson("/api/v1/gestor/justificativas/{$justificativa->id}", [
+            ->patchJson("/api/v1/gestor/justificativas/{$justificativa->id_justificativa}", [
                 'status' => 'aprovada',
                 'observacao_gestor' => 'Visita validada com agenda comercial.',
             ])
@@ -87,17 +86,15 @@ class GestorApiTest extends TestCase
 
         $this->assertEquals('ajustado', $pontoFora->fresh()->status);
 
-        // Decidir novamente -> 409
         $this->withHeader('Authorization', "Bearer {$tokenGestor}")
-            ->patchJson("/api/v1/gestor/justificativas/{$justificativa->id}", [
+            ->patchJson("/api/v1/gestor/justificativas/{$justificativa->id_justificativa}", [
                 'status' => 'rejeitada',
             ])
             ->assertStatus(409);
 
-        // Ajuste de ponto
         $ajuste = AjustePonto::create([
-            'ponto_id' => $pontoFora->id,
-            'solicitante_id' => $marina->funcionario->id,
+            'id_ponto' => $pontoFora->id_ponto,
+            'id_solicitante' => $marina->funcionario->id_funcionario,
             'horario_anterior' => $pontoFora->data_hora,
             'novo_horario' => Carbon::today()->setHour(13)->setMinute(10),
             'motivo' => 'Correção do horário real de retorno.',
@@ -106,7 +103,7 @@ class GestorApiTest extends TestCase
         ]);
 
         $this->withHeader('Authorization', "Bearer {$tokenGestor}")
-            ->patchJson("/api/v1/gestor/ajustes/{$ajuste->id}", [
+            ->patchJson("/api/v1/gestor/ajustes/{$ajuste->id_ajustes}", [
                 'status' => 'aprovada',
                 'observacao_decisao' => 'Homologado.',
             ])
@@ -114,7 +111,7 @@ class GestorApiTest extends TestCase
             ->assertJsonPath('ajuste.status', 'aprovada');
 
         $this->withHeader('Authorization', "Bearer {$tokenGestor}")
-            ->patchJson("/api/v1/gestor/ajustes/{$ajuste->id}", [
+            ->patchJson("/api/v1/gestor/ajustes/{$ajuste->id_ajustes}", [
                 'status' => 'rejeitada',
             ])
             ->assertStatus(409);
@@ -125,7 +122,6 @@ class GestorApiTest extends TestCase
         $gestor = User::where('email', 'rh@acme.com.br')->firstOrFail();
         $token = $gestor->createToken('gestor_token')->plainTextToken;
 
-        // Criar colaborador
         $createRes = $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/gestor/funcionarios', [
                 'name' => 'Ana Beatriz Souza',
@@ -139,9 +135,8 @@ class GestorApiTest extends TestCase
         $createRes->assertStatus(201)
             ->assertJsonPath('funcionario.user.email', 'ana.souza@acme.com.br');
 
-        $funcId = $createRes->json('funcionario.id');
+        $funcId = $createRes->json('funcionario.id_funcionario');
 
-        // Editar / desativar colaborador
         $this->withHeader('Authorization', "Bearer {$token}")
             ->patchJson("/api/v1/gestor/funcionarios/{$funcId}", [
                 'cargo' => 'Tech Lead',
@@ -151,13 +146,11 @@ class GestorApiTest extends TestCase
             ->assertJsonPath('funcionario.cargo', 'Tech Lead')
             ->assertJsonPath('funcionario.user.ativo', false);
 
-        // Espelho do colaborador
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson("/api/v1/gestor/funcionarios/{$funcId}/espelho")
             ->assertStatus(200)
             ->assertJsonStructure(['funcionario', 'mes_referencia', 'banco_horas', 'espelho_ponto']);
 
-        // Atualizar empresa / geofencing
         $this->withHeader('Authorization', "Bearer {$token}")
             ->patchJson('/api/v1/gestor/empresa', [
                 'raio_permitido' => 250,

@@ -18,7 +18,7 @@ class AjustePontoController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'ponto_id' => 'required|exists:pontos,id',
+            'ponto_id' => 'required|exists:ponto,id_ponto',
             'novo_horario' => 'required|string|max:50',
             'motivo' => 'required|string|min:5|max:255',
         ]);
@@ -33,8 +33,8 @@ class AjustePontoController extends Controller
             ], 404);
         }
 
-        $ponto = Ponto::where('id', $validated['ponto_id'])
-            ->where('funcionario_id', $funcionario->id)
+        $ponto = Ponto::where('id_ponto', $validated['ponto_id'])
+            ->where('id_funcionario', $funcionario->id_funcionario)
             ->first();
 
         if (!$ponto) {
@@ -46,7 +46,7 @@ class AjustePontoController extends Controller
             ], 404);
         }
 
-        $jaPendente = AjustePonto::where('ponto_id', $ponto->id)
+        $jaPendente = AjustePonto::where('id_ponto', $ponto->id_ponto)
             ->where('status', 'pendente')
             ->exists();
 
@@ -70,8 +70,8 @@ class AjustePontoController extends Controller
         }
 
         $ajuste = AjustePonto::create([
-            'ponto_id' => $ponto->id,
-            'solicitante_id' => $funcionario->id,
+            'id_ponto' => $ponto->id_ponto,
+            'id_solicitante' => $funcionario->id_funcionario,
             'horario_anterior' => $ponto->data_hora,
             'novo_horario' => $novoHorario,
             'motivo' => $validated['motivo'],
@@ -102,7 +102,7 @@ class AjustePontoController extends Controller
         }
 
         $ajustes = AjustePonto::with('ponto')
-            ->where('solicitante_id', $funcionario->id)
+            ->where('id_solicitante', $funcionario->id_funcionario)
             ->orderBy('data_solicitacao', 'desc')
             ->paginate(15);
 

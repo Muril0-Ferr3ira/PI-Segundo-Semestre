@@ -37,7 +37,7 @@ class BancoHorasController extends Controller
 
         $banco = $this->bancoHorasService->sincronizarBancoHoras($funcionario, $mes);
 
-        $pontos = Ponto::where('funcionario_id', $funcionario->id)
+        $pontos = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
             ->orderBy('data_hora', 'asc')
             ->get()
@@ -90,7 +90,7 @@ class BancoHorasController extends Controller
 
         $banco = $this->bancoHorasService->sincronizarBancoHoras($funcionario, $mes);
 
-        $pontos = Ponto::where('funcionario_id', $funcionario->id)
+        $pontos = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
             ->orderBy('data_hora', 'asc')
             ->get();
@@ -106,7 +106,7 @@ class BancoHorasController extends Controller
                 $data->format('H:i:s'),
                 $ponto->distancia_calculada !== null ? number_format((float) $ponto->distancia_calculada, 2, ',', '') : '',
                 $ponto->status,
-                $ponto->nsr ?? $ponto->id,
+                $ponto->nsr ?? $ponto->id_ponto,
                 $ponto->hash_comprovante ?? '',
             ]);
         }

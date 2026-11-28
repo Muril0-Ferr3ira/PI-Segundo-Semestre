@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -25,7 +24,7 @@ class AuthController extends Controller
             ->where('email', $validated['email'])
             ->first();
 
-        if (!$user || !Hash::check($validated['password'], $user->password)) {
+        if (!$user || !Hash::check($validated['password'], $user->senha)) {
             return response()->json([
                 'type' => 'https://api.pontoazul.local/errors/unauthorized',
                 'title' => 'Credenciais inválidas',
@@ -51,8 +50,8 @@ class AuthController extends Controller
             'message' => 'Autenticação realizada com sucesso',
             'token' => $token,
             'user' => [
-                'id' => $user->id,
-                'nome' => $user->name,
+                'id' => $user->id_usuario,
+                'nome' => $user->nome,
                 'email' => $user->email,
                 'role' => $user->role,
                 'funcionario' => $user->funcionario,
@@ -71,8 +70,8 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => [
-                'id' => $user->id,
-                'nome' => $user->name,
+                'id' => $user->id_usuario,
+                'nome' => $user->nome,
                 'email' => $user->email,
                 'role' => $user->role,
                 'funcionario' => $user->funcionario,

@@ -12,11 +12,15 @@ class Ponto extends Model
 {
     use HasFactory;
 
-    protected $table = 'pontos';
+    protected $table = 'ponto';
+
+    protected $primaryKey = 'id_ponto';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'nsr',
-        'funcionario_id',
+        'id_funcionario',
         'tipo',
         'data_hora',
         'registrado_em',
@@ -30,6 +34,8 @@ class Ponto extends Model
         'hash_comprovante',
     ];
 
+    protected $appends = ['id'];
+
     protected $casts = [
         'nsr' => 'integer',
         'data_hora' => 'datetime',
@@ -41,18 +47,23 @@ class Ponto extends Model
         'biometria_validada' => 'boolean',
     ];
 
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_ponto'] ?? null;
+    }
+
     public function funcionario(): BelongsTo
     {
-        return $this->belongsTo(Funcionario::class);
+        return $this->belongsTo(Funcionario::class, 'id_funcionario', 'id_funcionario');
     }
 
     public function justificativa(): HasOne
     {
-        return $this->hasOne(Justificativa::class);
+        return $this->hasOne(Justificativa::class, 'id_ponto', 'id_ponto');
     }
 
     public function ajustes(): HasMany
     {
-        return $this->hasMany(AjustePonto::class);
+        return $this->hasMany(AjustePonto::class, 'id_ponto', 'id_ponto');
     }
 }

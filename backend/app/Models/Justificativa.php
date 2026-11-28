@@ -10,12 +10,16 @@ class Justificativa extends Model
 {
     use HasFactory;
 
-    protected $table = 'justificativas';
+    protected $table = 'justificativa';
+
+    protected $primaryKey = 'id_justificativa';
+
+    public $timestamps = false;
 
     protected $fillable = [
-        'funcionario_id',
-        'ponto_id',
-        'gestor_id',
+        'id_funcionario',
+        'id_ponto',
+        'id_gestor',
         'tipo',
         'descricao',
         'anexo',
@@ -25,23 +29,30 @@ class Justificativa extends Model
         'observacao_gestor',
     ];
 
+    protected $appends = ['id'];
+
     protected $casts = [
         'data_envio' => 'datetime',
         'decidido_em' => 'datetime',
     ];
 
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_justificativa'] ?? null;
+    }
+
     public function funcionario(): BelongsTo
     {
-        return $this->belongsTo(Funcionario::class);
+        return $this->belongsTo(Funcionario::class, 'id_funcionario', 'id_funcionario');
     }
 
     public function ponto(): BelongsTo
     {
-        return $this->belongsTo(Ponto::class);
+        return $this->belongsTo(Ponto::class, 'id_ponto', 'id_ponto');
     }
 
     public function gestor(): BelongsTo
     {
-        return $this->belongsTo(Gestor::class);
+        return $this->belongsTo(Gestor::class, 'id_gestor', 'id_gestor');
     }
 }

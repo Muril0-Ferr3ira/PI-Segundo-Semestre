@@ -133,7 +133,6 @@ class PontoApiTest extends TestCase
         $user = User::where('email', 'marina@acme.com.br')->firstOrFail();
         $token = $user->createToken('test_token')->plainTextToken;
 
-        // Marina já tem entrada e inicio_intervalo seedados hoje
         $dup = $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/pontos/registrar', [
                 'tipo' => 'entrada',
@@ -142,7 +141,6 @@ class PontoApiTest extends TestCase
             ]);
         $dup->assertStatus(409);
 
-        // Completa as outras 2 etapas
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/pontos/registrar', [
                 'latitude' => -23.55052000,
@@ -155,7 +153,6 @@ class PontoApiTest extends TestCase
                 'longitude' => -46.63330800,
             ])->assertStatus(201);
 
-        // 5ª batida deve ser bloqueada com 409
         $quinta = $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/pontos/registrar', [
                 'latitude' => -23.55052000,
@@ -169,13 +166,13 @@ class PontoApiTest extends TestCase
         $marina = User::where('email', 'marina@acme.com.br')->firstOrFail();
         $joao = User::where('email', 'joao.silva@techponto.com')->firstOrFail();
 
-        $pontoMarina = Ponto::where('funcionario_id', $marina->funcionario->id)->firstOrFail();
+        $pontoMarina = Ponto::where('id_funcionario', $marina->funcionario->id_funcionario)->firstOrFail();
 
         $tokenMarina = $marina->createToken('t1')->plainTextToken;
         $tokenJoao = $joao->createToken('t2')->plainTextToken;
 
         $this->withHeader('Authorization', "Bearer {$tokenMarina}")
-            ->getJson("/api/v1/pontos/{$pontoMarina->id}/comprovante")
+            ->getJson("/api/v1/pontos/{$pontoMarina->id_ponto}/comprovante")
             ->assertStatus(200)
             ->assertJsonStructure([
                 'comprovante' => ['nsr', 'nsr_formatado', 'hash_comprovante', 'empresa', 'funcionario'],
@@ -184,7 +181,7 @@ class PontoApiTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $this->withHeader('Authorization', "Bearer {$tokenJoao}")
-            ->getJson("/api/v1/pontos/{$pontoMarina->id}/comprovante")
+            ->getJson("/api/v1/pontos/{$pontoMarina->id_ponto}/comprovante")
             ->assertStatus(403);
     }
 
@@ -207,32 +204,29 @@ class PontoApiTest extends TestCase
         $marina = User::where('email', 'marina@acme.com.br')->firstOrFail();
         $joao = User::where('email', 'joao.silva@techponto.com')->firstOrFail();
 
-        $pontoMarina = Ponto::where('funcionario_id', $marina->funcionario->id)->firstOrFail();
+        $pontoMarina = Ponto::where('id_funcionario', $marina->funcionario->id_funcionario)->firstOrFail();
         $tokenMarina = $marina->createToken('t1')->plainTextToken;
         $tokenJoao = $joao->createToken('t2')->plainTextToken;
 
-        // João tenta justificar ponto da Marina -> 403
         $this->withHeader('Authorization', "Bearer {$tokenJoao}")
             ->postJson('/api/v1/justificativas', [
-                'ponto_id' => $pontoMarina->id,
+                'ponto_id' => $pontoMarina->id_ponto,
                 'tipo' => 'Visita externa',
                 'descricao' => 'Tentativa indevida de justificar ponto alheio.',
             ])->assertStatus(403);
 
         $this->app['auth']->forgetGuards();
 
-        // Marina cria justificativa no próprio ponto -> 201
         $this->withHeader('Authorization', "Bearer {$tokenMarina}")
             ->postJson('/api/v1/justificativas', [
-                'ponto_id' => $pontoMarina->id,
+                'ponto_id' => $pontoMarina->id_ponto,
                 'tipo' => 'Visita externa',
                 'descricao' => 'Atendimento presencial em cliente estratégico.',
             ])->assertStatus(201);
 
-        // Segunda justificativa para o mesmo ponto -> 409
         $this->withHeader('Authorization', "Bearer {$tokenMarina}")
             ->postJson('/api/v1/justificativas', [
-                'ponto_id' => $pontoMarina->id,
+                'ponto_id' => $pontoMarina->id_ponto,
                 'tipo' => 'Visita externa',
                 'descricao' => 'Segunda tentativa de envio para o mesmo ponto.',
             ])->assertStatus(409);
@@ -241,12 +235,12 @@ class PontoApiTest extends TestCase
     public function test_ajuste_aceita_hora_curta_e_bloqueia_duplicidade_pendente(): void
     {
         $marina = User::where('email', 'marina@acme.com.br')->firstOrFail();
-        $pontoMarina = Ponto::where('funcionario_id', $marina->funcionario->id)->firstOrFail();
+        $pontoMarina = Ponto::where('id_funcionario', $marina->funcionario->id_funcionario)->firstOrFail();
         $token = $marina->createToken('t1')->plainTextToken;
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/ajustes', [
-                'ponto_id' => $pontoMarina->id,
+                'ponto_id' => $pontoMarina->id_ponto,
                 'novo_horario' => '08:10',
                 'motivo' => 'Instabilidade no aparelho celular ao registrar.',
             ])
@@ -254,7 +248,7 @@ class PontoApiTest extends TestCase
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/v1/ajustes', [
-                'ponto_id' => $pontoMarina->id,
+                'ponto_id' => $pontoMarina->id_ponto,
                 'novo_horario' => '08:15',
                 'motivo' => 'Segunda solicitação enquanto primeira está pendente.',
             ])

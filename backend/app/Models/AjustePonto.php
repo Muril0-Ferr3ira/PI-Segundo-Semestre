@@ -10,12 +10,16 @@ class AjustePonto extends Model
 {
     use HasFactory;
 
-    protected $table = 'ajuste_pontos';
+    protected $table = 'ajuste_ponto';
+
+    protected $primaryKey = 'id_ajustes';
+
+    public $timestamps = false;
 
     protected $fillable = [
-        'ponto_id',
-        'solicitante_id',
-        'gestor_id',
+        'id_ponto',
+        'id_solicitante',
+        'id_gestor',
         'horario_anterior',
         'novo_horario',
         'motivo',
@@ -25,6 +29,8 @@ class AjustePonto extends Model
         'observacao_decisao',
     ];
 
+    protected $appends = ['id'];
+
     protected $casts = [
         'horario_anterior' => 'datetime',
         'novo_horario' => 'datetime',
@@ -32,18 +38,23 @@ class AjustePonto extends Model
         'decidido_em' => 'datetime',
     ];
 
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_ajustes'] ?? null;
+    }
+
     public function ponto(): BelongsTo
     {
-        return $this->belongsTo(Ponto::class);
+        return $this->belongsTo(Ponto::class, 'id_ponto', 'id_ponto');
     }
 
     public function solicitante(): BelongsTo
     {
-        return $this->belongsTo(Funcionario::class, 'solicitante_id');
+        return $this->belongsTo(Funcionario::class, 'id_solicitante', 'id_funcionario');
     }
 
     public function gestor(): BelongsTo
     {
-        return $this->belongsTo(Gestor::class);
+        return $this->belongsTo(Gestor::class, 'id_gestor', 'id_gestor');
     }
 }

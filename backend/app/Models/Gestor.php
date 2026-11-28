@@ -11,31 +11,42 @@ class Gestor extends Model
 {
     use HasFactory;
 
-    protected $table = 'gestores';
+    protected $table = 'gestor';
+
+    protected $primaryKey = 'id_gestor';
+
+    public $timestamps = false;
 
     protected $fillable = [
-        'user_id',
-        'empresa_id',
+        'id_usuario',
+        'id_empresa',
         'departamento',
     ];
 
+    protected $appends = ['id'];
+
+    public function getIdAttribute(): ?int
+    {
+        return $this->attributes['id_gestor'] ?? null;
+    }
+
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_usuario', 'id_usuario');
     }
 
     public function empresa(): BelongsTo
     {
-        return $this->belongsTo(Empresa::class);
+        return $this->belongsTo(Empresa::class, 'id_empresa', 'id_empresa');
     }
 
     public function justificativasAvaliadas(): HasMany
     {
-        return $this->hasMany(Justificativa::class, 'gestor_id');
+        return $this->hasMany(Justificativa::class, 'id_gestor', 'id_gestor');
     }
 
     public function ajustesAvaliados(): HasMany
     {
-        return $this->hasMany(AjustePonto::class, 'gestor_id');
+        return $this->hasMany(AjustePonto::class, 'id_gestor', 'id_gestor');
     }
 }

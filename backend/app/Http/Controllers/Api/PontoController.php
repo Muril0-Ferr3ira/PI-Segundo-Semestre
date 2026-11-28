@@ -45,7 +45,7 @@ class PontoController extends Controller
         $hojeInicio = Carbon::today()->startOfDay();
         $hojeFim = Carbon::today()->endOfDay();
 
-        $pontosHoje = Ponto::where('funcionario_id', $funcionario->id)
+        $pontosHoje = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$hojeInicio, $hojeFim])
             ->orderBy('data_hora', 'asc')
             ->get();
@@ -66,8 +66,8 @@ class PontoController extends Controller
 
         return response()->json([
             'funcionario' => [
-                'id' => $funcionario->id,
-                'nome' => $user->name,
+                'id' => $funcionario->id_funcionario,
+                'nome' => $user->nome,
                 'cargo' => $funcionario->cargo,
                 'carga_horaria_diaria' => $funcionario->carga_horaria_diaria,
             ],
@@ -117,7 +117,7 @@ class PontoController extends Controller
         $hojeInicio = Carbon::today()->startOfDay();
         $hojeFim = Carbon::today()->endOfDay();
 
-        $tiposRegistradosHoje = Ponto::where('funcionario_id', $funcionario->id)
+        $tiposRegistradosHoje = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$hojeInicio, $hojeFim])
             ->pluck('tipo')
             ->toArray();
@@ -163,7 +163,7 @@ class PontoController extends Controller
         }
 
         // 4. Armazenamento opcional da captura facial se for data URI válida
-        $fotoUrl = $this->armazenarFotoBase64($validated['foto_base64'] ?? null, $funcionario->id);
+        $fotoUrl = $this->armazenarFotoBase64($validated['foto_base64'] ?? null, $funcionario->id_funcionario);
 
         // 5. Registro atômico do Ponto com NSR, Hash Portaria 671 e atualização do Banco de Horas
         $agora = Carbon::now();
@@ -171,7 +171,7 @@ class PontoController extends Controller
             $nsr = $this->comprovanteService->gerarProximoNsr();
             $hash = $this->comprovanteService->gerarHashComprovante(
                 $nsr,
-                $funcionario->id,
+                $funcionario->id_funcionario,
                 $tipo,
                 $agora->toIso8601String(),
                 (float) $validated['latitude'],
@@ -180,7 +180,7 @@ class PontoController extends Controller
 
             $novoPonto = Ponto::create([
                 'nsr' => $nsr,
-                'funcionario_id' => $funcionario->id,
+                'id_funcionario' => $funcionario->id_funcionario,
                 'tipo' => $tipo,
                 'data_hora' => $agora,
                 'registrado_em' => $agora,
@@ -194,6 +194,7 @@ class PontoController extends Controller
                 'hash_comprovante' => $hash,
             ]);
 
+            $novoPonto->refresh();
             $this->bancoHorasService->sincronizarBancoHoras($funcionario, $agora);
 
             return $novoPonto;
@@ -225,10 +226,10 @@ class PontoController extends Controller
         $ponto = Ponto::with(['funcionario.user', 'funcionario.empresa'])->findOrFail($id);
         $user = $request->user();
 
-        $ehDono = $user->funcionario && $ponto->funcionario_id === $user->funcionario->id;
+        $ehDono = $user->funcionario && $ponto->id_funcionario === $user->funcionario->id_funcionario;
         $ehGestorMesmaEmpresa = $user->isGestor() && (
             $user->role === 'admin' ||
-            $user->gestor?->empresa_id === $ponto->funcionario?->empresa_id
+            $user->gestor?->id_empresa === $ponto->funcionario?->id_empresa
         );
 
         if (!$ehDono && !$ehGestorMesmaEmpresa) {
@@ -242,10 +243,10 @@ class PontoController extends Controller
 
         $funcionario = $ponto->funcionario;
         $empresa = $funcionario->empresa;
-        $nsr = $ponto->nsr ?? $ponto->id;
+        $nsr = $ponto->nsr ?? $ponto->id_ponto;
         $hash = $ponto->hash_comprovante ?? $this->comprovanteService->gerarHashComprovante(
             $nsr,
-            $ponto->funcionario_id,
+            $ponto->id_funcionario,
             $ponto->tipo,
             Carbon::parse($ponto->data_hora)->toIso8601String(),
             (float) $ponto->latitude,
@@ -259,7 +260,7 @@ class PontoController extends Controller
                 'nsr' => $nsr,
                 'nsr_formatado' => str_pad((string) $nsr, 9, '0', STR_PAD_LEFT),
                 'hash_comprovante' => $hash,
-                'ponto_id' => $ponto->id,
+                'ponto_id' => $ponto->id_ponto,
                 'tipo' => $ponto->tipo,
                 'data_hora' => Carbon::parse($ponto->data_hora)->toIso8601String(),
                 'status' => $ponto->status,
@@ -274,11 +275,11 @@ class PontoController extends Controller
                     'local_trabalho' => $empresa->local_trabalho,
                 ],
                 'funcionario' => [
-                    'id' => $funcionario->id,
-                    'nome' => $funcionario->user->name,
+                    'id' => $funcionario->id_funcionario,
+                    'nome' => $funcionario->user->nome,
                     'email' => $funcionario->user->email,
                     'cargo' => $funcionario->cargo,
-                    'matricula' => 'ACME-' . str_pad((string) $funcionario->user->id, 4, '0', STR_PAD_LEFT),
+                    'matricula' => 'ACME-' . str_pad((string) $funcionario->user->id_usuario, 4, '0', STR_PAD_LEFT),
                 ],
             ],
         ], 200);
@@ -301,7 +302,7 @@ class PontoController extends Controller
             ], 404);
         }
 
-        $query = Ponto::where('funcionario_id', $funcionario->id)
+        $query = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->with('justificativa');
 
         if ($request->filled('data_inicio')) {

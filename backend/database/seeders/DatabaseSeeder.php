@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\BancoHoras;
 use App\Models\BiometriaFacial;
 use App\Models\Empresa;
 use App\Models\Funcionario;
@@ -29,7 +28,7 @@ class DatabaseSeeder extends Seeder
                 'local_trabalho' => 'Av. Central, 1000 - Centro Empresarial',
                 'latitude' => -23.55052000,
                 'longitude' => -46.63330800,
-                'raio_permitido' => 150, // 150 metros
+                'raio_permitido' => 150,
             ]
         );
 
@@ -37,8 +36,8 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@pontoazul.com.br'],
             [
-                'name' => 'Administrador do Sistema',
-                'password' => $defaultPassword,
+                'nome' => 'Administrador do Sistema',
+                'senha' => $defaultPassword,
                 'role' => 'admin',
                 'ativo' => true,
             ]
@@ -48,38 +47,38 @@ class DatabaseSeeder extends Seeder
         $userGestor = User::updateOrCreate(
             ['email' => 'rh@acme.com.br'],
             [
-                'name' => 'Carlos Eduardo Gestor',
-                'password' => $defaultPassword,
+                'nome' => 'Carlos Eduardo Gestor',
+                'senha' => $defaultPassword,
                 'role' => 'gestor',
                 'ativo' => true,
             ]
         );
 
-        $gestor = Gestor::updateOrCreate(
-            ['user_id' => $userGestor->id],
+        Gestor::updateOrCreate(
+            ['id_usuario' => $userGestor->id_usuario],
             [
-                'empresa_id' => $empresa->id,
+                'id_empresa' => $empresa->id_empresa,
                 'departamento' => 'Recursos Humanos / Gente & Gestão',
             ]
         );
 
-        // 4. Usuária Funcionária Principal (Marina Silva - Conforme Telas do Protótipo)
+        // 4. Usuária Funcionária Principal (Marina Silva)
         $userMarina = User::updateOrCreate(
             ['email' => 'marina@acme.com.br'],
             [
-                'name' => 'Marina Silva',
-                'password' => $defaultPassword,
+                'nome' => 'Marina Silva',
+                'senha' => $defaultPassword,
                 'role' => 'funcionario',
                 'ativo' => true,
             ]
         );
 
         $funcMarina = Funcionario::updateOrCreate(
-            ['user_id' => $userMarina->id],
+            ['id_usuario' => $userMarina->id_usuario],
             [
-                'empresa_id' => $empresa->id,
+                'id_empresa' => $empresa->id_empresa,
                 'cargo' => 'Analista de Produto Pleno',
-                'carga_horaria_diaria' => 480, // 8 horas
+                'carga_horaria_diaria' => 480,
                 'data_admissao' => '2025-01-15',
             ]
         );
@@ -88,17 +87,17 @@ class DatabaseSeeder extends Seeder
         $userJoao = User::updateOrCreate(
             ['email' => 'joao.silva@techponto.com'],
             [
-                'name' => 'João da Silva',
-                'password' => $defaultPassword,
+                'nome' => 'João da Silva',
+                'senha' => $defaultPassword,
                 'role' => 'funcionario',
                 'ativo' => true,
             ]
         );
 
         $funcJoao = Funcionario::updateOrCreate(
-            ['user_id' => $userJoao->id],
+            ['id_usuario' => $userJoao->id_usuario],
             [
-                'empresa_id' => $empresa->id,
+                'id_empresa' => $empresa->id_empresa,
                 'cargo' => 'Desenvolvedor Full Stack',
                 'carga_horaria_diaria' => 480,
                 'data_admissao' => '2026-02-01',
@@ -109,7 +108,7 @@ class DatabaseSeeder extends Seeder
         $descriptorSimulado = array_fill(0, 16, 0.05);
 
         BiometriaFacial::updateOrCreate(
-            ['funcionario_id' => $funcMarina->id],
+            ['id_funcionario' => $funcMarina->id_funcionario],
             [
                 'foto_referencia_url' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300',
                 'face_descriptor' => $descriptorSimulado,
@@ -119,7 +118,7 @@ class DatabaseSeeder extends Seeder
         );
 
         BiometriaFacial::updateOrCreate(
-            ['funcionario_id' => $funcJoao->id],
+            ['id_funcionario' => $funcJoao->id_funcionario],
             [
                 'foto_referencia_url' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300',
                 'face_descriptor' => $descriptorSimulado,
@@ -140,7 +139,7 @@ class DatabaseSeeder extends Seeder
             float $distancia,
             float $score
         ) use ($comprovanteService): void {
-            $existente = Ponto::where('funcionario_id', $funcionarioId)
+            $existente = Ponto::where('id_funcionario', $funcionarioId)
                 ->where('tipo', $tipo)
                 ->where('data_hora', $dataHora)
                 ->first();
@@ -161,7 +160,7 @@ class DatabaseSeeder extends Seeder
 
             Ponto::create([
                 'nsr' => $nsr,
-                'funcionario_id' => $funcionarioId,
+                'id_funcionario' => $funcionarioId,
                 'tipo' => $tipo,
                 'data_hora' => $dataHora,
                 'registrado_em' => $dataHora,
@@ -177,14 +176,14 @@ class DatabaseSeeder extends Seeder
 
         // 7. Pontos de ontem (jornada completa com +15min extras) e de hoje para Marina
         $ontem = Carbon::yesterday();
-        $seedPonto($funcMarina->id, 'entrada', $ontem->copy()->setHour(8)->setMinute(0)->setSecond(0), -23.55051200, -46.63330200, 10.2, 0.072);
-        $seedPonto($funcMarina->id, 'inicio_intervalo', $ontem->copy()->setHour(12)->setMinute(0)->setSecond(0), -23.55051400, -46.63330400, 11.4, 0.081);
-        $seedPonto($funcMarina->id, 'fim_intervalo', $ontem->copy()->setHour(13)->setMinute(0)->setSecond(0), -23.55051100, -46.63330100, 9.8, 0.076);
-        $seedPonto($funcMarina->id, 'saida', $ontem->copy()->setHour(17)->setMinute(15)->setSecond(0), -23.55051600, -46.63330600, 13.1, 0.088);
+        $seedPonto($funcMarina->id_funcionario, 'entrada', $ontem->copy()->setHour(8)->setMinute(0)->setSecond(0), -23.55051200, -46.63330200, 10.2, 0.072);
+        $seedPonto($funcMarina->id_funcionario, 'inicio_intervalo', $ontem->copy()->setHour(12)->setMinute(0)->setSecond(0), -23.55051400, -46.63330400, 11.4, 0.081);
+        $seedPonto($funcMarina->id_funcionario, 'fim_intervalo', $ontem->copy()->setHour(13)->setMinute(0)->setSecond(0), -23.55051100, -46.63330100, 9.8, 0.076);
+        $seedPonto($funcMarina->id_funcionario, 'saida', $ontem->copy()->setHour(17)->setMinute(15)->setSecond(0), -23.55051600, -46.63330600, 13.1, 0.088);
 
         $hoje = Carbon::today();
-        $seedPonto($funcMarina->id, 'entrada', $hoje->copy()->setHour(8)->setMinute(2)->setSecond(0), -23.55051000, -46.63330000, 12.5, 0.084);
-        $seedPonto($funcMarina->id, 'inicio_intervalo', $hoje->copy()->setHour(12)->setMinute(5)->setSecond(0), -23.55051500, -46.63330500, 15.0, 0.091);
+        $seedPonto($funcMarina->id_funcionario, 'entrada', $hoje->copy()->setHour(8)->setMinute(2)->setSecond(0), -23.55051000, -46.63330000, 12.5, 0.084);
+        $seedPonto($funcMarina->id_funcionario, 'inicio_intervalo', $hoje->copy()->setHour(12)->setMinute(5)->setSecond(0), -23.55051500, -46.63330500, 15.0, 0.091);
 
         // 8. Banco de Horas do Mês sincronizado dinamicamente
         $bancoHorasService->sincronizarBancoHoras($funcMarina, Carbon::today());

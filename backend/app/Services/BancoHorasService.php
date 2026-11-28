@@ -63,13 +63,13 @@ class BancoHorasService
     {
         $mesRef = $data->copy()->startOfMonth()->toDateString();
 
-        $banco = BancoHoras::where('funcionario_id', $funcionario->id)
+        $banco = BancoHoras::where('id_funcionario', $funcionario->id_funcionario)
             ->whereDate('mes_referencia', $mesRef)
             ->first();
 
         if (!$banco) {
             $banco = BancoHoras::create([
-                'funcionario_id' => $funcionario->id,
+                'id_funcionario' => $funcionario->id_funcionario,
                 'mes_referencia' => $mesRef,
                 'minutos_trabalhados' => 0,
                 'minutos_extras' => 0,
@@ -80,7 +80,7 @@ class BancoHorasService
         }
 
         // Agrupa todos os pontos do mês por dia e calcula o saldo
-        $pontosDoMes = Ponto::where('funcionario_id', $funcionario->id)
+        $pontosDoMes = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$data->copy()->startOfMonth(), $data->copy()->endOfMonth()])
             ->whereIn('status', ['valido', 'ajustado'])
             ->get()

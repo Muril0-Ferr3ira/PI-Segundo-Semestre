@@ -82,6 +82,27 @@ npm run dev
 
 Ou utilize `iniciar_local_sem_docker.bat` após a instalação inicial das dependências.
 
+### Opção 3: Conectar o Backend Laravel ao Supabase (PostgreSQL em nuvem)
+O schema Eloquent do Laravel (`usuario`, `empresa`, `funcionario`, `gestor`, `ponto`, `banco_horas`, `justificativa`, `ajuste_ponto`, `biometria_facial`, `personal_access_tokens`) é 100% compatível com o PostgreSQL do Supabase.
+
+No `backend/.env`, configure a conexão `pgsql` (Transaction Pooler porta `6543` ou Direct porta `5432`):
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-sa-east-1.pooler.supabase.com
+DB_PORT=6543
+DB_DATABASE=postgres
+DB_USERNAME=postgres.<PROJECT_REF>
+DB_PASSWORD=<SENHA_DO_BANCO_SUPABASE>
+DB_SSLMODE=require
+DB_EMULATE_PREPARES=true
+SESSION_DRIVER=cookie
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+```
+
+> Use `DB_EMULATE_PREPARES=true` quando conectar via Supabase Transaction Pooler (PgBouncer na porta `6543`).
+
 ---
 
 ## Credenciais de Demonstração

@@ -35,21 +35,21 @@ class GestorController extends Controller
             return $this->empresaNaoLocalizada();
         }
 
-        $totalFuncionarios = Funcionario::where('empresa_id', $empresaId)->count();
+        $totalFuncionarios = Funcionario::where('id_empresa', $empresaId)->count();
 
         $hojeInicio = Carbon::today()->startOfDay();
         $hojeFim = Carbon::today()->endOfDay();
 
-        $funcionariosComPontoHoje = Ponto::whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
+        $funcionariosComPontoHoje = Ponto::whereHas('funcionario', fn ($q) => $q->where('id_empresa', $empresaId))
             ->whereBetween('data_hora', [$hojeInicio, $hojeFim])
-            ->distinct('funcionario_id')
-            ->count('funcionario_id');
+            ->distinct('id_funcionario')
+            ->count('id_funcionario');
 
-        $justificativasPendentes = Justificativa::whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
+        $justificativasPendentes = Justificativa::whereHas('funcionario', fn ($q) => $q->where('id_empresa', $empresaId))
             ->where('status', 'pendente')
             ->count();
 
-        $ajustesPendentes = AjustePonto::whereHas('solicitante', fn ($q) => $q->where('empresa_id', $empresaId))
+        $ajustesPendentes = AjustePonto::whereHas('solicitante', fn ($q) => $q->where('id_empresa', $empresaId))
             ->where('status', 'pendente')
             ->count();
 
@@ -81,7 +81,7 @@ class GestorController extends Controller
         $status = $request->query('status', 'pendente');
 
         $query = Justificativa::with(['funcionario.user', 'ponto'])
-            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId));
+            ->whereHas('funcionario', fn ($q) => $q->where('id_empresa', $empresaId));
 
         if ($status !== 'todas') {
             $query->where('status', $status);
@@ -109,7 +109,7 @@ class GestorController extends Controller
         }
 
         $justificativa = Justificativa::with(['ponto', 'funcionario'])
-            ->whereHas('funcionario', fn ($q) => $q->where('empresa_id', $empresaId))
+            ->whereHas('funcionario', fn ($q) => $q->where('id_empresa', $empresaId))
             ->findOrFail($id);
 
         if ($justificativa->status !== 'pendente') {
@@ -123,7 +123,7 @@ class GestorController extends Controller
 
         DB::transaction(function () use ($justificativa, $user, $validated) {
             $justificativa->update([
-                'gestor_id' => $user->gestor?->id,
+                'id_gestor' => $user->gestor?->id_gestor,
                 'status' => $validated['status'],
                 'decidido_em' => Carbon::now(),
                 'observacao_gestor' => $validated['observacao_gestor'] ?? null,
@@ -157,7 +157,7 @@ class GestorController extends Controller
         $status = $request->query('status', 'pendente');
 
         $query = AjustePonto::with(['solicitante.user', 'ponto'])
-            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $empresaId));
+            ->whereHas('solicitante', fn ($q) => $q->where('id_empresa', $empresaId));
 
         if ($status !== 'todas') {
             $query->where('status', $status);
@@ -185,7 +185,7 @@ class GestorController extends Controller
         }
 
         $ajuste = AjustePonto::with(['ponto', 'solicitante'])
-            ->whereHas('solicitante', fn ($q) => $q->where('empresa_id', $empresaId))
+            ->whereHas('solicitante', fn ($q) => $q->where('id_empresa', $empresaId))
             ->findOrFail($id);
 
         if ($ajuste->status !== 'pendente') {
@@ -199,7 +199,7 @@ class GestorController extends Controller
 
         DB::transaction(function () use ($ajuste, $user, $validated) {
             $ajuste->update([
-                'gestor_id' => $user->gestor?->id,
+                'id_gestor' => $user->gestor?->id_gestor,
                 'status' => $validated['status'],
                 'decidido_em' => Carbon::now(),
                 'observacao_decisao' => $validated['observacao_decisao'] ?? null,
@@ -250,8 +250,8 @@ class GestorController extends Controller
             ->withCount([
                 'pontos as pontos_hoje_count' => fn ($q) => $q->whereBetween('data_hora', [$hojeInicio, $hojeFim]),
             ])
-            ->where('empresa_id', $empresaId)
-            ->orderBy('id', 'asc')
+            ->where('id_empresa', $empresaId)
+            ->orderBy('id_funcionario', 'asc')
             ->get();
 
         return response()->json($funcionarios, 200);
@@ -269,7 +269,7 @@ class GestorController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'required|email|unique:usuario,email',
             'password' => 'required|string|min:6|max:100',
             'cargo' => 'required|string|max:100',
             'carga_horaria_diaria' => 'required|integer|min:60|max:720',
@@ -278,23 +278,23 @@ class GestorController extends Controller
 
         $funcionario = DB::transaction(function () use ($validated, $empresaId) {
             $user = User::create([
-                'name' => $validated['name'],
+                'nome' => $validated['name'],
                 'email' => mb_strtolower(trim($validated['email'])),
-                'password' => Hash::make($validated['password']),
+                'senha' => Hash::make($validated['password']),
                 'role' => 'funcionario',
                 'ativo' => true,
             ]);
 
             $novoFunc = Funcionario::create([
-                'user_id' => $user->id,
-                'empresa_id' => $empresaId,
+                'id_usuario' => $user->id_usuario,
+                'id_empresa' => $empresaId,
                 'cargo' => $validated['cargo'],
                 'carga_horaria_diaria' => $validated['carga_horaria_diaria'],
                 'data_admissao' => $validated['data_admissao'],
             ]);
 
             BiometriaFacial::create([
-                'funcionario_id' => $novoFunc->id,
+                'id_funcionario' => $novoFunc->id_funcionario,
                 'foto_referencia_url' => '',
                 'face_descriptor' => array_fill(0, 16, 0.05),
                 'modelo_ia' => 'face-api.js',
@@ -321,7 +321,7 @@ class GestorController extends Controller
         }
 
         $funcionario = Funcionario::with('user')
-            ->where('empresa_id', $empresaId)
+            ->where('id_empresa', $empresaId)
             ->findOrFail($id);
 
         $validated = $request->validate([
@@ -335,7 +335,7 @@ class GestorController extends Controller
         DB::transaction(function () use ($funcionario, $validated) {
             $userUpdates = [];
             if (array_key_exists('name', $validated)) {
-                $userUpdates['name'] = $validated['name'];
+                $userUpdates['nome'] = $validated['name'];
             }
             if (array_key_exists('ativo', $validated)) {
                 $userUpdates['ativo'] = $validated['ativo'];
@@ -371,7 +371,7 @@ class GestorController extends Controller
         }
 
         $funcionario = Funcionario::with('user')
-            ->where('empresa_id', $empresaId)
+            ->where('id_empresa', $empresaId)
             ->findOrFail($id);
 
         $mes = $request->query('mes')
@@ -380,7 +380,7 @@ class GestorController extends Controller
 
         $banco = $this->bancoHorasService->sincronizarBancoHoras($funcionario, $mes);
 
-        $pontos = Ponto::where('funcionario_id', $funcionario->id)
+        $pontos = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
             ->orderBy('data_hora', 'asc')
             ->get()
@@ -400,8 +400,8 @@ class GestorController extends Controller
 
         return response()->json([
             'funcionario' => [
-                'id' => $funcionario->id,
-                'nome' => $funcionario->user->name,
+                'id' => $funcionario->id_funcionario,
+                'nome' => $funcionario->user->nome,
                 'email' => $funcionario->user->email,
                 'cargo' => $funcionario->cargo,
                 'carga_horaria_diaria' => $funcionario->carga_horaria_diaria,
@@ -463,12 +463,12 @@ class GestorController extends Controller
 
     private function resolveEmpresaId(User $user): ?int
     {
-        if ($user->gestor?->empresa_id) {
-            return $user->gestor->empresa_id;
+        if ($user->gestor?->id_empresa) {
+            return $user->gestor->id_empresa;
         }
 
         if ($user->role === 'admin') {
-            return Empresa::value('id');
+            return Empresa::value('id_empresa');
         }
 
         return null;
