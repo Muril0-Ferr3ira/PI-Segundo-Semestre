@@ -8,6 +8,19 @@ O **Pontoazul** é um sistema de controle de ponto eletrônico web e responsivo 
 
 ---
 
+## Integrantes do Grupo
+
+| Foto | Integrante | GitHub |
+|---|---|---|
+| <img src="https://avatars.githubusercontent.com/u/314473361?v=4" width="64" alt="Murilo de Jesus Ferreira" /> | **Murilo de Jesus Ferreira** | [@Muril0-Ferr3ira](https://github.com/Muril0-Ferr3ira) |
+| <img src="https://avatars.githubusercontent.com/u/150678521?v=4" width="64" alt="Maria Clara de Souza" /> | **Maria Clara de Souza** | [@MClara-sz](https://github.com/MClara-sz) |
+| <img src="https://avatars.githubusercontent.com/u/323730368?v=4" width="64" alt="Mélani de Souza Gonçalves" /> | **Mélani de Souza Gonçalves** | [@sz157](https://github.com/sz157) |
+| <img src="https://avatars.githubusercontent.com/u/321148334?v=4" width="64" alt="Douglas Malta" /> | **Douglas Malta** | [@DouglasMalta](https://github.com/DouglasMalta) |
+| <img src="https://avatars.githubusercontent.com/u/321139314?v=4" width="64" alt="Giovana Kiill" /> | **Giovana Kiill** | [@gkiill](https://github.com/gkiill) |
+| <img src="https://avatars.githubusercontent.com/u/318371831?v=4" width="64" alt="Júlio Cezar Moreira Ferreira" /> | **Júlio Cezar Moreira Ferreira** | [@juliocezarmoreiraferreira3-alt](https://github.com/juliocezarmoreiraferreira3-alt) |
+
+---
+
 ## Stack & Arquitetura
 
 - **Backend:** PHP 8.4 + Laravel 13 + Sanctum (API RESTful `/api/v1`)
