@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ponto;
-use App\Services\BancoHorasService;
 use App\Services\BiometriaService;
 use App\Services\ComprovanteService;
 use App\Services\GeolocationService;
+use App\Services\JornadaService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class PontoController extends Controller
 {
@@ -21,7 +22,7 @@ class PontoController extends Controller
     public function __construct(
         protected GeolocationService $geoService,
         protected BiometriaService $biometriaService,
-        protected BancoHorasService $bancoHorasService,
+        protected JornadaService $jornadaService,
         protected ComprovanteService $comprovanteService
     ) {}
 
@@ -61,7 +62,7 @@ class PontoController extends Controller
             'saida' => $pontosHoje->firstWhere('tipo', 'saida'),
         ];
 
-        $minutosTrabalhados = $this->bancoHorasService->calcularMinutosTrabalhados($pontosHoje);
+        $minutosTrabalhados = $this->jornadaService->calcularMinutosTrabalhados($pontosHoje);
         $jornadaCompleta = $proximoTipo === 'concluido';
 
         return response()->json([
@@ -82,7 +83,7 @@ class PontoController extends Controller
                 'completa' => $jornadaCompleta,
                 'proxima_etapa' => $proximoTipo,
                 'total_minutos_hoje' => $minutosTrabalhados,
-                'total_horas_formatado' => $this->bancoHorasService->formatarMinutos($minutosTrabalhados),
+                'total_horas_formatado' => $this->jornadaService->formatarMinutos($minutosTrabalhados),
                 'timeline' => $timeline,
             ],
             'pontos' => $pontosHoje,
@@ -165,7 +166,7 @@ class PontoController extends Controller
         // 4. Armazenamento opcional da captura facial se for data URI válida
         $fotoUrl = $this->armazenarFotoBase64($validated['foto_base64'] ?? null, $funcionario->id_funcionario);
 
-        // 5. Registro atômico do Ponto com NSR, Hash Portaria 671 e atualização do Banco de Horas
+        // 5. Registro atômico do Ponto com NSR e Hash Portaria 671
         $agora = Carbon::now();
         $ponto = DB::transaction(function () use ($funcionario, $tipo, $agora, $validated, $distancia, $fotoUrl, $biometriaResult, $status) {
             $nsr = $this->comprovanteService->gerarProximoNsr();
@@ -195,7 +196,6 @@ class PontoController extends Controller
             ]);
 
             $novoPonto->refresh();
-            $this->bancoHorasService->sincronizarBancoHoras($funcionario, $agora);
 
             return $novoPonto;
         });
@@ -283,6 +283,119 @@ class PontoController extends Controller
                 ],
             ],
         ], 200);
+    }
+
+    /**
+     * Espelho de ponto mensal agrupado por dia com total de horas trabalhadas.
+     */
+    public function espelho(Request $request): JsonResponse
+    {
+        $funcionario = $request->user()->funcionario;
+        if (!$funcionario) {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
+                'title' => 'Perfil não localizado',
+                'status' => 404,
+                'detail' => 'Perfil de funcionário não localizado.',
+            ], 404);
+        }
+
+        $mes = $request->query('mes')
+            ? Carbon::parse($request->query('mes'))->startOfMonth()
+            : Carbon::now()->startOfMonth();
+
+        $pontosPorDia = Ponto::where('id_funcionario', $funcionario->id_funcionario)
+            ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
+            ->orderBy('data_hora', 'asc')
+            ->get()
+            ->groupBy(fn ($p) => Carbon::parse($p->data_hora)->toDateString());
+
+        $espelho = [];
+        $totalMinutosMes = 0;
+        $totalRegistros = 0;
+
+        foreach ($pontosPorDia as $data => $registros) {
+            $minutos = $this->jornadaService->calcularMinutosTrabalhados($registros);
+            $totalMinutosMes += $minutos;
+            $totalRegistros += $registros->count();
+
+            $espelho[] = [
+                'data' => $data,
+                'dia_semana' => Carbon::parse($data)->translatedFormat('l'),
+                'minutos_trabalhados' => $minutos,
+                'horas_formatadas' => $this->jornadaService->formatarMinutos($minutos),
+                'registros' => $registros,
+            ];
+        }
+
+        return response()->json([
+            'mes_referencia' => $mes->format('Y-m'),
+            'resumo' => [
+                'total_registros' => $totalRegistros,
+                'dias_trabalhados' => $pontosPorDia->count(),
+                'minutos_trabalhados' => $totalMinutosMes,
+                'horas_formatadas' => $this->jornadaService->formatarMinutos($totalMinutosMes),
+            ],
+            'espelho_ponto' => $espelho,
+        ], 200);
+    }
+
+    /**
+     * Exporta o espelho de ponto do mês selecionado em formato CSV (compatível com Excel PT-BR).
+     */
+    public function exportar(Request $request): Response
+    {
+        $funcionario = $request->user()->funcionario;
+        if (!$funcionario) {
+            return response()->json([
+                'type' => 'https://api.pontoazul.local/errors/not-found',
+                'title' => 'Perfil não localizado',
+                'status' => 404,
+                'detail' => 'Perfil de funcionário não localizado.',
+            ], 404);
+        }
+
+        $mes = $request->query('mes')
+            ? Carbon::parse($request->query('mes'))->startOfMonth()
+            : Carbon::now()->startOfMonth();
+
+        $pontos = Ponto::where('id_funcionario', $funcionario->id_funcionario)
+            ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
+            ->orderBy('data_hora', 'asc')
+            ->get();
+
+        $totalMinutos = 0;
+        foreach ($pontos->groupBy(fn ($p) => Carbon::parse($p->data_hora)->toDateString()) as $registrosDia) {
+            $totalMinutos += $this->jornadaService->calcularMinutosTrabalhados($registrosDia);
+        }
+
+        $linhas = ["\xEF\xBB\xBFData;Dia;Tipo;Horario;Distancia_m;Status;NSR;Hash_Comprovante"];
+
+        foreach ($pontos as $ponto) {
+            $data = Carbon::parse($ponto->data_hora);
+            $linhas[] = implode(';', [
+                $data->format('d/m/Y'),
+                $data->translatedFormat('l'),
+                $ponto->tipo,
+                $data->format('H:i:s'),
+                $ponto->distancia_calculada !== null ? number_format((float) $ponto->distancia_calculada, 2, ',', '') : '',
+                $ponto->status,
+                $ponto->nsr ?? $ponto->id_ponto,
+                $ponto->hash_comprovante ?? '',
+            ]);
+        }
+
+        $linhas[] = '';
+        $linhas[] = 'Competência;' . $mes->format('Y-m');
+        $linhas[] = 'Total Trabalhado no Mês;' . $this->jornadaService->formatarMinutos($totalMinutos);
+
+        $csv = implode("\r\n", $linhas) . "\r\n";
+        $filename = 'espelho-ponto-' . $mes->format('Y-m') . '.csv';
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
     }
 
     /**

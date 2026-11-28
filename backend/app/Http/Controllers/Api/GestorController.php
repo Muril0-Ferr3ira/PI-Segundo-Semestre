@@ -10,7 +10,7 @@ use App\Models\Funcionario;
 use App\Models\Justificativa;
 use App\Models\Ponto;
 use App\Models\User;
-use App\Services\BancoHorasService;
+use App\Services\JornadaService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Hash;
 class GestorController extends Controller
 {
     public function __construct(
-        protected BancoHorasService $bancoHorasService
+        protected JornadaService $jornadaService
     ) {}
 
     /**
@@ -131,10 +131,6 @@ class GestorController extends Controller
 
             if ($validated['status'] === 'aprovada' && $justificativa->ponto) {
                 $justificativa->ponto->update(['status' => 'ajustado']);
-                $this->bancoHorasService->sincronizarBancoHoras(
-                    $justificativa->funcionario,
-                    Carbon::parse($justificativa->ponto->data_hora)
-                );
             }
         });
 
@@ -206,18 +202,10 @@ class GestorController extends Controller
             ]);
 
             if ($validated['status'] === 'aprovada' && $ajuste->ponto) {
-                $dataAnterior = Carbon::parse($ajuste->horario_anterior);
-                $dataNova = Carbon::parse($ajuste->novo_horario);
-
                 $ajuste->ponto->update([
                     'data_hora' => $ajuste->novo_horario,
                     'status' => 'ajustado',
                 ]);
-
-                $this->bancoHorasService->sincronizarBancoHoras($ajuste->solicitante, $dataNova);
-                if ($dataAnterior->format('Y-m') !== $dataNova->format('Y-m')) {
-                    $this->bancoHorasService->sincronizarBancoHoras($ajuste->solicitante, $dataAnterior);
-                }
             }
         });
 
@@ -228,7 +216,7 @@ class GestorController extends Controller
     }
 
     /**
-     * Lista os funcionários da empresa com contagem de pontos de hoje e banco de horas do mês.
+     * Lista os funcionários da empresa com contagem de pontos de hoje.
      */
     public function funcionarios(Request $request): JsonResponse
     {
@@ -240,13 +228,7 @@ class GestorController extends Controller
         $hojeInicio = Carbon::today()->startOfDay();
         $hojeFim = Carbon::today()->endOfDay();
 
-        $funcionarios = Funcionario::with([
-            'user',
-            'empresa',
-            'bancoHoras' => function ($q) {
-                $q->where('mes_referencia', Carbon::now()->startOfMonth()->toDateString());
-            },
-        ])
+        $funcionarios = Funcionario::with(['user', 'empresa'])
             ->withCount([
                 'pontos as pontos_hoje_count' => fn ($q) => $q->whereBetween('data_hora', [$hojeInicio, $hojeFim]),
             ])
@@ -361,7 +343,7 @@ class GestorController extends Controller
     }
 
     /**
-     * Consulta o espelho de ponto e banco de horas de um colaborador específico.
+     * Consulta o espelho de ponto mensal de um colaborador específico.
      */
     public function espelhoFuncionario(Request $request, int $id): JsonResponse
     {
@@ -378,22 +360,24 @@ class GestorController extends Controller
             ? Carbon::parse($request->query('mes'))->startOfMonth()
             : Carbon::now()->startOfMonth();
 
-        $banco = $this->bancoHorasService->sincronizarBancoHoras($funcionario, $mes);
-
-        $pontos = Ponto::where('id_funcionario', $funcionario->id_funcionario)
+        $pontosPorDia = Ponto::where('id_funcionario', $funcionario->id_funcionario)
             ->whereBetween('data_hora', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
             ->orderBy('data_hora', 'asc')
             ->get()
             ->groupBy(fn ($p) => Carbon::parse($p->data_hora)->toDateString());
 
         $espelho = [];
-        foreach ($pontos as $data => $registros) {
-            $minutos = $this->bancoHorasService->calcularMinutosTrabalhados($registros);
+        $totalMinutosMes = 0;
+
+        foreach ($pontosPorDia as $data => $registros) {
+            $minutos = $this->jornadaService->calcularMinutosTrabalhados($registros);
+            $totalMinutosMes += $minutos;
+
             $espelho[] = [
                 'data' => $data,
                 'dia_semana' => Carbon::parse($data)->translatedFormat('l'),
                 'minutos_trabalhados' => $minutos,
-                'horas_formatadas' => $this->bancoHorasService->formatarMinutos($minutos),
+                'horas_formatadas' => $this->jornadaService->formatarMinutos($minutos),
                 'registros' => $registros,
             ];
         }
@@ -407,13 +391,10 @@ class GestorController extends Controller
                 'carga_horaria_diaria' => $funcionario->carga_horaria_diaria,
             ],
             'mes_referencia' => $mes->format('Y-m'),
-            'banco_horas' => [
-                'minutos_trabalhados' => $banco->minutos_trabalhados,
-                'minutos_extras' => $banco->minutos_extras,
-                'minutos_devidos' => $banco->minutos_devidos,
-                'saldo_minutos' => $banco->saldo_minutos,
-                'saldo_formatado' => $this->bancoHorasService->formatarMinutos($banco->saldo_minutos, true),
-                'fechado' => $banco->fechado,
+            'resumo' => [
+                'dias_trabalhados' => $pontosPorDia->count(),
+                'minutos_trabalhados' => $totalMinutosMes,
+                'horas_formatadas' => $this->jornadaService->formatarMinutos($totalMinutosMes),
             ],
             'espelho_ponto' => $espelho,
         ], 200);

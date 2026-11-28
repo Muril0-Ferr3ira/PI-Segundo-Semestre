@@ -149,7 +149,7 @@ class GestorApiTest extends TestCase
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson("/api/v1/gestor/funcionarios/{$funcId}/espelho")
             ->assertStatus(200)
-            ->assertJsonStructure(['funcionario', 'mes_referencia', 'banco_horas', 'espelho_ponto']);
+            ->assertJsonStructure(['funcionario', 'mes_referencia', 'resumo', 'espelho_ponto']);
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->patchJson('/api/v1/gestor/empresa', [

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\AjustePontoController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\BancoHorasController;
 use App\Http\Controllers\Api\GestorController;
 use App\Http\Controllers\Api\JustificativaController;
 use App\Http\Controllers\Api\PontoController;
@@ -28,11 +27,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        // Batidas, Comprovante e Jornada de Ponto
+        // Batidas, Comprovante, Espelho e Exportação
         Route::prefix('pontos')->group(function () {
             Route::get('/hoje', [PontoController::class, 'hoje']);
             Route::post('/registrar', [PontoController::class, 'registrar']);
             Route::get('/historico', [PontoController::class, 'historico']);
+            Route::get('/espelho', [PontoController::class, 'espelho']);
+            Route::get('/exportar', [PontoController::class, 'exportar']);
             Route::get('/{id}/comprovante', [PontoController::class, 'comprovante']);
         });
 
@@ -41,10 +42,6 @@ Route::prefix('v1')->group(function () {
 
         // Solicitações de Ajuste de Horário
         Route::apiResource('ajustes', AjustePontoController::class)->only(['index', 'store']);
-
-        // Banco de Horas e Espelho de Ponto
-        Route::get('/banco-horas', [BancoHorasController::class, 'index']);
-        Route::get('/banco-horas/exportar', [BancoHorasController::class, 'exportar']);
 
         // Módulo de Gestão e RH (RBAC)
         Route::prefix('gestor')->middleware('gestor')->group(function () {

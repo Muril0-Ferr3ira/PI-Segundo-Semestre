@@ -39,7 +39,7 @@ function formatCompetenciaLabel(mesStr) {
 
 export default function HistoricoView({ onNavigate }) {
   const [mesSelecionado, setMesSelecionado] = useState(getCurrentMonthValue);
-  const [bancoData, setBancoData] = useState(null);
+  const [espelhoData, setEspelhoData] = useState(null);
   const [historico, setHistorico] = useState([]);
   const [ajustes, setAjustes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,12 +55,12 @@ export default function HistoricoView({ onNavigate }) {
 
   const fetchMesData = useCallback(async (mes) => {
     const bounds = getMonthBounds(mes);
-    const [bancoRes, histRes, ajustesRes] = await Promise.all([
-      pontoService.getBancoHoras(mes),
+    const [espelhoRes, histRes, ajustesRes] = await Promise.all([
+      pontoService.getEspelho(mes),
       pontoService.getHistorico({ ...bounds, per_page: 50 }),
       ajusteService.listar(),
     ]);
-    setBancoData(bancoRes);
+    setEspelhoData(espelhoRes);
     setHistorico(histRes.data || []);
     setAjustes(ajustesRes.data || []);
   }, []);
@@ -71,13 +71,13 @@ export default function HistoricoView({ onNavigate }) {
     async function load() {
       try {
         const bounds = getMonthBounds(mesSelecionado);
-        const [bancoRes, histRes, ajustesRes] = await Promise.all([
-          pontoService.getBancoHoras(mesSelecionado),
+        const [espelhoRes, histRes, ajustesRes] = await Promise.all([
+          pontoService.getEspelho(mesSelecionado),
           pontoService.getHistorico({ ...bounds, per_page: 50 }),
           ajusteService.listar(),
         ]);
         if (!cancelled) {
-          setBancoData(bancoRes);
+          setEspelhoData(espelhoRes);
           setHistorico(histRes.data || []);
           setAjustes(ajustesRes.data || []);
         }
@@ -150,7 +150,7 @@ export default function HistoricoView({ onNavigate }) {
     }
   };
 
-  const banco = bancoData?.banco_horas || {};
+  const resumo = espelhoData?.resumo || {};
 
   return (
     <div className="historico-layout">
@@ -162,7 +162,7 @@ export default function HistoricoView({ onNavigate }) {
         <div className="sub-header-titles-row">
           <div className="sub-header-titles">
             <span className="section-category-tag">FOLHA & FREQUÊNCIA</span>
-            <h2>Espelho de Ponto & Banco de Horas</h2>
+            <h2>Espelho de Ponto Mensal</h2>
             <span className="competencia-tag" style={{ textTransform: 'capitalize' }}>
               Competência: {formatCompetenciaLabel(mesSelecionado)}
             </span>
@@ -217,47 +217,30 @@ export default function HistoricoView({ onNavigate }) {
 
       <div className="banco-metric-grid">
         <div className="banco-metric-box highlight">
-          <span className="metric-box-label">Saldo do Banco de Horas</span>
-          <div className={`metric-box-value ${(banco.saldo_minutos ?? 0) >= 0 ? 'text-positive' : 'text-negative'}`}>
-            {banco.saldo_formatado || '+00h 00min'}
+          <span className="metric-box-label">Total Trabalhado no Mês</span>
+          <div className="metric-box-value text-positive">
+            {resumo.horas_formatadas || '00h 00min'}
           </div>
           <span className="metric-box-sub" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            {(banco.saldo_minutos ?? 0) >= 0 ? (
-              <>
-                <CheckCircle2 size={12} color="#059669" />
-                <span>Saldo Positivo Acumulado</span>
-              </>
-            ) : (
-              <>
-                <AlertTriangle size={12} color="#dc2626" />
-                <span>Débito a Compensar</span>
-              </>
-            )}
+            <CheckCircle2 size={12} color="#059669" />
+            <span>Jornadas válidas computadas</span>
           </span>
         </div>
 
         <div className="banco-metric-box">
-          <span className="metric-box-label">Horas Trabalhadas</span>
+          <span className="metric-box-label">Dias com Registro</span>
           <div className="metric-box-value">
-            {Math.floor((banco.minutos_trabalhados || 0) / 60)}h {(banco.minutos_trabalhados || 0) % 60}m
+            {resumo.dias_trabalhados ?? 0}
           </div>
-          <span className="metric-box-sub">Total computado no período</span>
+          <span className="metric-box-sub">Dias com marcação no mês</span>
         </div>
 
         <div className="banco-metric-box">
-          <span className="metric-box-label">Horas Extras</span>
-          <div className="metric-box-value text-positive">
-            +{Math.floor((banco.minutos_extras || 0) / 60)}h {(banco.minutos_extras || 0) % 60}m
+          <span className="metric-box-label">Batidas no Período</span>
+          <div className="metric-box-value">
+            {resumo.total_registros ?? historico.length}
           </div>
-          <span className="metric-box-sub">Crédito de horas</span>
-        </div>
-
-        <div className="banco-metric-box">
-          <span className="metric-box-label">Horas Devidas</span>
-          <div className="metric-box-value text-alert">
-            -{Math.floor((banco.minutos_devidos || 0) / 60)}h {(banco.minutos_devidos || 0) % 60}m
-          </div>
-          <span className="metric-box-sub">Atrasos ou jornadas incompletas</span>
+          <span className="metric-box-sub">Total de marcações registradas</span>
         </div>
       </div>
 

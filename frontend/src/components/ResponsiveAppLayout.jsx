@@ -33,7 +33,7 @@ export default function ResponsiveAppLayout({
       case 'home':
         return 'Registro de Ponto Eletrônico';
       case 'historico':
-        return 'Histórico & Banco de Horas';
+        return 'Histórico & Espelho de Ponto';
       case 'justificativas':
         return 'Solicitações & Justificativas';
       case 'conta':

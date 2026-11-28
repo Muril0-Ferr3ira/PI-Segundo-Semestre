@@ -55,11 +55,6 @@ class Funcionario extends Model
         return $this->hasMany(Ponto::class, 'id_funcionario', 'id_funcionario');
     }
 
-    public function bancoHoras(): HasMany
-    {
-        return $this->hasMany(BancoHoras::class, 'id_funcionario', 'id_funcionario');
-    }
-
     public function justificativas(): HasMany
     {
         return $this->hasMany(Justificativa::class, 'id_funcionario', 'id_funcionario');
