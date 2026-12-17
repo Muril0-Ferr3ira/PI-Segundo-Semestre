@@ -51,7 +51,7 @@ ON CONFLICT (id_funcionario, mes_referencia) DO NOTHING;
 INSERT INTO biometria_facial (id_funcionario, foto_referencia_url, face_descriptor, modelo_ia)
 SELECT 
     f.id_funcionario,
-    'https://ggpdniqlhxqevxhcrmzj.supabase.co/storage/v1/object/public/biometria/joao_silva_ref.jpg',
+    'https://<PROJECT_REF>.supabase.co/storage/v1/object/public/biometria/joao_silva_ref.jpg',
     '[-0.0821, 0.1245, 0.0432, -0.1982, 0.0541, 0.0123, -0.0654, 0.0872, -0.0341, 0.1102, 0.0451, -0.0982, 0.0123, 0.0456, -0.0789, 0.0321]'::jsonb,
     'face-api.js'
 FROM funcionario f
@@ -62,7 +62,7 @@ ON CONFLICT (id_funcionario) DO NOTHING;
 INSERT INTO biometria_facial (id_funcionario, foto_referencia_url, face_descriptor, modelo_ia)
 SELECT 
     f.id_funcionario,
-    'https://ggpdniqlhxqevxhcrmzj.supabase.co/storage/v1/object/public/biometria/maria_santos_ref.jpg',
+    'https://<PROJECT_REF>.supabase.co/storage/v1/object/public/biometria/maria_santos_ref.jpg',
     '[-0.0312, 0.0987, -0.0451, 0.1542, -0.0128, 0.0874, 0.0214, -0.0541, 0.0891, -0.0234, 0.0765, -0.0129, 0.0432, -0.0876, 0.0654, -0.0211]'::jsonb,
     'face-api.js'
 FROM funcionario f
