@@ -45,8 +45,7 @@ O **Pontoazul** é um sistema de controle de ponto eletrônico web e responsivo 
 │   └── tests/                     # Testes Unitários e de Feature (PHPUnit)
 ├── frontend/                      # SPA React + Vite
 ├── database/supabase/             # Schema SQL de referência (PostgreSQL/Supabase)
-├── iniciar_com_docker.bat         # Inicialização rápida via Docker
-└── iniciar_local_sem_docker.bat   # Inicialização rápida local (PHP + Node)
+└── scripts/                       # Scripts de inicialização (Docker e local)
 ```
 
 ---

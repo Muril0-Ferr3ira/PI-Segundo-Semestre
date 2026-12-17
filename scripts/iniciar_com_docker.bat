@@ -1,4 +1,5 @@
 @echo off
+cd /d "%~dp0.."
 echo ============================================================
 echo   PONTOAZUL - SISTEMA DE PONTO ELETRONICO (PROJETO INTEGRADOR)
 echo   Inicializando ambiente Docker (PostgreSQL + Laravel + React)
